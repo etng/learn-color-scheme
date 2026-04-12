@@ -2784,13 +2784,26 @@
 
     const labels = [...new Set(matched.map((node) => node.getAttribute("data-role-label")).filter(Boolean))].slice(0, 8);
     updateRoleUsage(labels);
+    dom.previewHint.textContent = "当前角色：" + getRole(state.selectedRoleId).name + " · 预览中命中 " + labels.length + " 处已标记区域";
     updateGlobalAudit();
+  }
+
+  function resizePreviewFrame() {
+    const frameDoc = dom.previewFrame.contentDocument;
+    if (!frameDoc || !frameDoc.documentElement) return;
+    const height = Math.max(
+      frameDoc.documentElement.scrollHeight,
+      frameDoc.body ? frameDoc.body.scrollHeight : 0,
+      1120
+    );
+    dom.previewFrame.style.height = height + 2 + "px";
   }
 
   function syncPreviewFrame(animate) {
     const frameDoc = dom.previewFrame.contentDocument;
     if (!frameDoc || !frameDoc.documentElement) return;
     applyPreviewTheme(frameDoc);
+    resizePreviewFrame();
     syncPreviewRoleHighlight(animate);
   }
 
@@ -2798,7 +2811,7 @@
     const mode = PREVIEW_MODES.find((item) => item.id === state.previewMode);
     dom.previewTitle.textContent = mode.title;
     dom.previewDesc.textContent = mode.desc;
-    dom.previewHint.textContent = "当前角色：" + getRole(state.selectedRoleId).name + " · 切换时会在 iframe 内高亮对应区域";
+    dom.previewHint.textContent = "当前角色：" + getRole(state.selectedRoleId).name + " · 正在加载预览";
 
     if (rebuild || dom.previewFrame.dataset.mode !== state.previewMode) {
       dom.previewFrame.dataset.mode = state.previewMode;
