@@ -7,6 +7,9 @@
 <title>配色工作台</title>
 <style>
   :root {
+    --ui-font-scale: 1;
+    --left-panel-width: 320px;
+    --right-panel-width: 280px;
     --ui-bg: #ebe3d7;
     --ui-panel: rgba(255, 255, 255, 0.96);
     --ui-panel-soft: rgba(248, 242, 235, 0.92);
@@ -44,7 +47,7 @@
       radial-gradient(circle at top right, rgba(90, 170, 197, 0.08), transparent 26%),
       var(--ui-bg);
     color: var(--ui-ink);
-    font: 15px/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font: calc(15px * var(--ui-font-scale)) / 1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   }
 
   button,
@@ -89,7 +92,7 @@
   }
 
   .toolbar-label {
-    font-size: 13px;
+    font-size: calc(13px * var(--ui-font-scale));
     color: rgba(255, 255, 255, 0.58);
     white-space: nowrap;
   }
@@ -134,7 +137,7 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    height: 36px;
+    height: calc(36px * var(--ui-font-scale));
     padding: 0 12px 0 10px;
   }
 
@@ -152,23 +155,67 @@
   }
 
   .preset-name {
-    font-size: 13px;
+    font-size: calc(13px * var(--ui-font-scale));
     font-weight: 700;
   }
 
   .toolbar-pill {
-    height: 34px;
+    height: calc(34px * var(--ui-font-scale));
     padding: 0 12px;
-    font-size: 13px;
+    font-size: calc(13px * var(--ui-font-scale));
     font-weight: 700;
     white-space: nowrap;
   }
 
   .toolbar-action {
-    height: 38px;
+    height: calc(38px * var(--ui-font-scale));
     padding: 0 14px;
-    font-size: 13px;
+    font-size: calc(13px * var(--ui-font-scale));
     font-weight: 700;
+  }
+
+  .toolbar-zoom {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px;
+    border-radius: 999px;
+    border: 1px solid var(--ui-toolbar-border);
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .zoom-button {
+    min-width: calc(34px * var(--ui-font-scale));
+    height: calc(32px * var(--ui-font-scale));
+    padding: 0 10px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #f2ede7;
+    font-size: calc(13px * var(--ui-font-scale));
+    font-weight: 800;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .zoom-button:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  .zoom-value {
+    min-width: 52px;
+    height: calc(32px * var(--ui-font-scale));
+    padding: 0 10px;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    text-align: center;
+    font-size: calc(13px * var(--ui-font-scale));
+    font-weight: 800;
+    color: #fff;
+  }
+
+  .zoom-value:hover {
+    background: rgba(255, 255, 255, 0.14);
   }
 
   .toolbar-action.primary {
@@ -183,7 +230,7 @@
 
   .workspace {
     display: grid;
-    grid-template-columns: 280px minmax(0, 1fr) 240px;
+    grid-template-columns: var(--left-panel-width) minmax(0, 1fr) var(--right-panel-width);
     min-height: 0;
     overflow: hidden;
   }
@@ -225,24 +272,76 @@
   }
 
   .panel-kicker {
-    font-size: 13px;
+    font-size: calc(13px * var(--ui-font-scale));
     color: var(--ui-ink-faint);
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
 
-  .panel-title {
+  .panel-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     margin-top: 4px;
-    font-size: 19px;
+  }
+
+  .panel-title {
+    margin-top: 0;
+    font-size: calc(19px * var(--ui-font-scale));
     font-weight: 800;
     line-height: 1.28;
   }
 
-  .panel-desc {
-    margin-top: 4px;
-    font-size: 13px;
+  .tooltip-anchor {
+    position: relative;
+  }
+
+  .info-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(24px * var(--ui-font-scale));
+    height: calc(24px * var(--ui-font-scale));
+    border-radius: 50%;
+    border: 1px solid rgba(124, 106, 84, 0.24);
+    background: rgba(245, 238, 229, 0.9);
+    color: var(--ui-ink-soft);
+    font-size: calc(13px * var(--ui-font-scale));
+    font-weight: 900;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .info-button:hover,
+  .info-button[aria-expanded="true"] {
+    border-color: var(--ui-accent-border);
+    background: var(--ui-accent-soft);
+    color: var(--ui-ink);
+  }
+
+  .tooltip-pop {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    width: min(320px, calc(100vw - 48px));
+    padding: 12px 14px;
+    border-radius: 16px;
+    border: 1px solid rgba(205, 193, 181, 0.84);
+    background: rgba(255, 252, 247, 0.98);
+    box-shadow: 0 22px 40px rgba(53, 40, 23, 0.12);
+    font-size: calc(13px * var(--ui-font-scale));
     line-height: 1.7;
     color: var(--ui-ink-soft);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-4px);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    z-index: 6;
+  }
+
+  .tooltip-pop.is-open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
   }
 
   .roles-list {
@@ -328,21 +427,21 @@
   }
 
   .role-name {
-    font-size: 16px;
+    font-size: calc(16px * var(--ui-font-scale));
     font-weight: 600;
     line-height: 1.4;
   }
 
   .role-hex {
     margin-top: 4px;
-    font-size: 14px;
+    font-size: calc(14px * var(--ui-font-scale));
     color: #43392f;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
 
   .role-desc {
     margin-top: 4px;
-    font-size: 13px;
+    font-size: calc(13px * var(--ui-font-scale));
     line-height: 1.6;
     color: #666;
   }
@@ -387,7 +486,7 @@
   }
 
   .current-role-name {
-    font-size: 16px;
+    font-size: calc(16px * var(--ui-font-scale));
     font-weight: 800;
     line-height: 1.4;
   }
@@ -395,7 +494,7 @@
   .current-role-hex,
   .current-role-hsb {
     margin-top: 2px;
-    font-size: 13px;
+    font-size: calc(13px * var(--ui-font-scale));
     line-height: 1.6;
     color: var(--ui-ink-soft);
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -403,7 +502,7 @@
 
   .role-usage-title {
     margin-top: 12px;
-    font-size: 13px;
+    font-size: calc(13px * var(--ui-font-scale));
     font-weight: 700;
     color: var(--ui-ink-faint);
   }
@@ -418,12 +517,12 @@
   .usage-chip {
     display: inline-flex;
     align-items: center;
-    height: 28px;
+    min-height: calc(28px * var(--ui-font-scale));
     padding: 0 10px;
     border-radius: 999px;
     background: rgba(90, 170, 197, 0.12);
     color: var(--ui-accent);
-    font-size: 12px;
+    font-size: calc(12px * var(--ui-font-scale));
     font-weight: 700;
     white-space: nowrap;
   }
@@ -444,7 +543,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    font-size: 13px;
+    font-size: calc(13px * var(--ui-font-scale));
     font-weight: 800;
     letter-spacing: 0.05em;
     text-transform: uppercase;
@@ -452,57 +551,34 @@
   }
 
   .block-title small {
-    font-size: 11px;
+    font-size: calc(11px * var(--ui-font-scale));
     color: var(--ui-ink-faint);
     letter-spacing: normal;
     text-transform: none;
   }
 
-  .quick-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .block-actions {
+    display: inline-flex;
+    align-items: center;
     gap: 8px;
-    margin-top: 12px;
   }
 
-  .quick-action {
-    width: 100%;
-    padding: 10px 10px 12px;
-    border: 1px solid rgba(205, 193, 181, 0.72);
-    border-radius: 16px;
+  .subtle-action {
+    min-height: calc(34px * var(--ui-font-scale));
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(205, 193, 181, 0.84);
     background: #fffdfa;
-    text-align: left;
-    transition:
-      transform 0.2s ease,
-      border-color 0.2s ease,
-      box-shadow 0.2s ease;
-  }
-
-  .quick-action:hover {
-    transform: translateY(-1px);
-    border-color: var(--ui-border-strong);
-    box-shadow: 0 10px 22px rgba(76, 56, 34, 0.07);
-  }
-
-  .quick-swatch {
-    width: 100%;
-    height: 28px;
-    border-radius: 10px;
-    border: 1px solid rgba(0, 0, 0, 0.08);
-  }
-
-  .quick-name {
-    margin-top: 8px;
-    font-size: 12px;
-    font-weight: 800;
     color: var(--ui-ink);
+    font-size: calc(12px * var(--ui-font-scale));
+    font-weight: 800;
+    transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
   }
 
-  .quick-meta {
-    margin-top: 2px;
-    font-size: 11px;
-    color: var(--ui-ink-faint);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  .subtle-action:hover {
+    transform: translateY(-1px);
+    border-color: var(--ui-accent-border);
+    background: var(--ui-accent-soft);
   }
 
   .slider-group {
@@ -518,7 +594,7 @@
   }
 
   .slider-label {
-    font-size: 16px;
+    font-size: calc(16px * var(--ui-font-scale));
     font-weight: 800;
     color: #322922;
   }
@@ -552,7 +628,7 @@
   }
 
   .slider-value {
-    font-size: 15px;
+    font-size: calc(15px * var(--ui-font-scale));
     text-align: right;
     color: #43392f;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -568,7 +644,7 @@
     gap: 8px;
     align-items: start;
     margin-bottom: 8px;
-    font-size: 13px;
+    font-size: calc(13px * var(--ui-font-scale));
     line-height: 1.7;
     color: #4f4338;
   }
@@ -614,7 +690,7 @@
   }
 
   .preview-kicker {
-    font-size: 13px;
+    font-size: calc(13px * var(--ui-font-scale));
     color: var(--ui-ink-faint);
     text-transform: uppercase;
     letter-spacing: 0.08em;
@@ -622,7 +698,7 @@
 
   .preview-title {
     margin-top: 4px;
-    font-size: 21px;
+    font-size: calc(21px * var(--ui-font-scale));
     font-weight: 800;
     line-height: 1.3;
   }
@@ -630,13 +706,13 @@
   .preview-desc {
     margin-top: 4px;
     max-width: 740px;
-    font-size: 13px;
+    font-size: calc(13px * var(--ui-font-scale));
     line-height: 1.7;
     color: var(--ui-ink-soft);
   }
 
   .preview-note {
-    font-size: 13px;
+    font-size: calc(13px * var(--ui-font-scale));
     color: var(--ui-ink-faint);
     white-space: nowrap;
   }
@@ -679,7 +755,7 @@
   }
 
   .preview-frame-hint {
-    font-size: 12px;
+    font-size: calc(12px * var(--ui-font-scale));
     color: var(--ui-ink-faint);
   }
 
@@ -699,7 +775,7 @@
 
   .audit-note {
     margin-top: 10px;
-    font-size: 13px;
+    font-size: calc(13px * var(--ui-font-scale));
     line-height: 1.7;
     color: var(--ui-ink-soft);
   }
@@ -727,7 +803,7 @@
   }
 
   .status-text {
-    font-size: 13px;
+    font-size: calc(13px * var(--ui-font-scale));
     color: rgba(255, 255, 255, 0.62);
     white-space: nowrap;
   }
@@ -771,7 +847,7 @@
     border-radius: 999px;
     background: rgba(21, 21, 21, 0.94);
     color: #fff;
-    font-size: 13px;
+    font-size: calc(13px * var(--ui-font-scale));
     font-weight: 700;
     box-shadow: 0 18px 34px rgba(0, 0, 0, 0.3);
     opacity: 0;
@@ -785,7 +861,190 @@
     transform: translateX(-50%) translateY(0);
   }
 
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(24, 19, 15, 0.4);
+    backdrop-filter: blur(8px);
+    z-index: 30;
+  }
+
+  .modal-backdrop[hidden] {
+    display: none;
+  }
+
+  .modal-card {
+    width: min(920px, calc(100vw - 48px));
+    max-height: min(84vh, 920px);
+    overflow: auto;
+    border-radius: 28px;
+    border: 1px solid rgba(205, 193, 181, 0.84);
+    background: linear-gradient(180deg, rgba(255, 252, 248, 0.98), rgba(248, 240, 232, 0.98));
+    box-shadow: 0 28px 68px rgba(25, 19, 13, 0.22);
+  }
+
+  .modal-header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 20px 16px;
+    border-bottom: 1px solid var(--ui-border);
+    background: rgba(255, 251, 246, 0.96);
+    backdrop-filter: blur(10px);
+  }
+
+  .modal-kicker {
+    font-size: calc(12px * var(--ui-font-scale));
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ui-ink-faint);
+  }
+
+  .modal-title {
+    margin-top: 4px;
+    font-size: calc(22px * var(--ui-font-scale));
+    font-weight: 900;
+    line-height: 1.2;
+  }
+
+  .modal-desc {
+    margin-top: 6px;
+    font-size: calc(13px * var(--ui-font-scale));
+    line-height: 1.7;
+    color: var(--ui-ink-soft);
+  }
+
+  .icon-button {
+    width: calc(36px * var(--ui-font-scale));
+    height: calc(36px * var(--ui-font-scale));
+    border: 1px solid rgba(205, 193, 181, 0.84);
+    border-radius: 50%;
+    background: #fff;
+    color: var(--ui-ink);
+    font-size: calc(16px * var(--ui-font-scale));
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+
+  .modal-body {
+    padding: 18px 20px 20px;
+  }
+
+  .modal-summary {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+    padding: 16px;
+    border-radius: 22px;
+    border: 1px solid rgba(205, 193, 181, 0.72);
+    background: rgba(255, 255, 255, 0.9);
+  }
+
+  .modal-swatch {
+    width: 76px;
+    height: 76px;
+    border-radius: 22px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    background: #fff;
+  }
+
+  .modal-role-name {
+    font-size: calc(18px * var(--ui-font-scale));
+    font-weight: 900;
+    line-height: 1.3;
+  }
+
+  .modal-role-meta {
+    margin-top: 4px;
+    font-size: calc(13px * var(--ui-font-scale));
+    line-height: 1.7;
+    color: var(--ui-ink-soft);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  .modal-section {
+    margin-top: 16px;
+  }
+
+  .modal-section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .modal-section-title {
+    font-size: calc(14px * var(--ui-font-scale));
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #504435;
+  }
+
+  .modal-section-note {
+    font-size: calc(12px * var(--ui-font-scale));
+    color: var(--ui-ink-faint);
+  }
+
+  .modal-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .modal-action {
+    padding: 14px;
+    border-radius: 18px;
+    border: 1px solid rgba(205, 193, 181, 0.76);
+    background: rgba(255, 255, 255, 0.94);
+    text-align: left;
+    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .modal-action:hover {
+    transform: translateY(-1px);
+    border-color: var(--ui-accent-border);
+    box-shadow: 0 12px 26px rgba(74, 56, 34, 0.08);
+  }
+
+  .modal-action-swatch {
+    width: 100%;
+    height: 54px;
+    border-radius: 14px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+  }
+
+  .modal-action-name {
+    margin-top: 10px;
+    font-size: calc(14px * var(--ui-font-scale));
+    font-weight: 900;
+    color: var(--ui-ink);
+  }
+
+  .modal-action-meta {
+    margin-top: 4px;
+    font-size: calc(12px * var(--ui-font-scale));
+    color: var(--ui-ink-faint);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
   @media (max-width: 1460px) {
+    :root {
+      --left-panel-width: 300px;
+      --right-panel-width: 260px;
+    }
+
     .toolbar {
       gap: 10px;
       padding: 10px 12px;
@@ -797,6 +1056,12 @@
 
     .preview-frame-card {
       padding: 14px;
+    }
+  }
+
+  @media (max-width: 1360px) {
+    .modal-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 </style>
@@ -814,6 +1079,15 @@
       <div class="toolbar-buttons" id="previewButtons"></div>
     </div>
 
+    <div class="toolbar-group">
+      <span class="toolbar-label">字号</span>
+      <div class="toolbar-zoom">
+        <button class="zoom-button" id="zoomOutButton" type="button" aria-label="缩小字体">A-</button>
+        <button class="zoom-value" id="zoomValue" type="button" aria-label="恢复默认字号">100%</button>
+        <button class="zoom-button" id="zoomInButton" type="button" aria-label="放大字体">A+</button>
+      </div>
+    </div>
+
     <div class="toolbar-spacer"></div>
 
     <div class="toolbar-group">
@@ -829,8 +1103,13 @@
     <section class="panel left-panel">
       <div class="panel-header">
         <div class="panel-kicker">Color Roles</div>
-        <div class="panel-title">颜色角色面板</div>
-        <div class="panel-desc">上半部分负责选角色，下半部分负责处理这个角色本身：用途、快速替换、HSB 微调和专属判断。</div>
+        <div class="panel-title-row">
+          <div class="panel-title">颜色角色面板</div>
+          <div class="tooltip-anchor">
+            <button class="info-button" type="button" data-tooltip-button aria-expanded="false" aria-controls="leftPanelTip">?</button>
+            <div class="tooltip-pop" id="leftPanelTip" role="tooltip">上半部分只负责选角色；下半部分只处理当前角色本身，包括使用位置、HSB 微调、快速替换入口和专属判断。</div>
+          </div>
+        </div>
       </div>
 
       <div class="roles-list" id="rolesList"></div>
@@ -851,16 +1130,11 @@
 
         <div class="workbench-block">
           <div class="block-title">
-            <span>快速替换</span>
-            <small>互补 / 邻近 / 明暗 / 饱和</small>
-          </div>
-          <div class="quick-grid" id="quickActionGrid"></div>
-        </div>
-
-        <div class="workbench-block">
-          <div class="block-title">
             <span>HSB 微调</span>
-            <small>拖动实时更新右侧预览</small>
+            <div class="block-actions">
+              <small>拖动实时更新右侧预览</small>
+              <button class="subtle-action" id="openQuickReplaceButton" type="button">打开快速替换</button>
+            </div>
           </div>
           <div class="slider-group">
             <div class="slider-row">
@@ -917,8 +1191,13 @@
     <aside class="panel right-panel">
       <div class="panel-header">
         <div class="panel-kicker">Global Audit</div>
-        <div class="panel-title">全局方法论</div>
-        <div class="panel-desc">右侧只保留整页层面的审视方式。它们是全局规则，但会根据当前选中的角色解释“你现在调这颗颜色，会影响哪里”。</div>
+        <div class="panel-title-row">
+          <div class="panel-title">全局方法论</div>
+          <div class="tooltip-anchor">
+            <button class="info-button" type="button" data-tooltip-button aria-expanded="false" aria-controls="rightPanelTip">?</button>
+            <div class="tooltip-pop" id="rightPanelTip" role="tooltip">右侧只看整页规则，比如 60-30-10 和页脚一致性。解释会跟着当前角色变化，但计算对象始终是整页，而不是单一模块。</div>
+          </div>
+        </div>
       </div>
 
       <div class="audit-body">
@@ -961,6 +1240,44 @@
 </div>
 
 <div class="toast" id="toast"></div>
+
+<div class="modal-backdrop" id="quickReplaceModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="quickReplaceTitle">
+    <div class="modal-header">
+      <div>
+        <div class="modal-kicker">Quick Replace</div>
+        <div class="modal-title" id="quickReplaceTitle">快速替换</div>
+        <div class="modal-desc">把当前角色放到更大的替换面板里看，集中处理互补、邻近、对比、明暗和饱和方向。</div>
+      </div>
+      <button class="icon-button" id="closeQuickReplaceButton" type="button" aria-label="关闭快速替换">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-summary">
+        <div class="modal-swatch" id="modalCurrentSwatch"></div>
+        <div>
+          <div class="modal-role-name" id="modalRoleName">页面背景</div>
+          <div class="modal-role-meta" id="modalRoleMeta">#F5F0E8 · H 0° · S 0% · B 100%</div>
+        </div>
+      </div>
+
+      <section class="modal-section">
+        <div class="modal-section-head">
+          <div class="modal-section-title">和谐方向</div>
+          <div class="modal-section-note">互补 / 邻近 / 分裂互补 / 高对比</div>
+        </div>
+        <div class="modal-grid" id="quickHarmonyGrid"></div>
+      </section>
+
+      <section class="modal-section">
+        <div class="modal-section-head">
+          <div class="modal-section-title">明暗与饱和</div>
+          <div class="modal-section-note">更亮 / 更深 / 更鲜 / 更柔</div>
+        </div>
+        <div class="modal-grid" id="quickAdjustGrid"></div>
+      </section>
+    </div>
+  </div>
+</div>
 
 <script>
   // ===== 颜色角色定义 =====
@@ -1155,12 +1472,14 @@
     previewMode: "saas",
     exportMode: "shadcn",
     selectedRoleId: "page-bg",
+    fontScale: 1,
     colors: {}
   };
 
   const dom = {};
   let toastTimer = null;
   let previewRenderToken = 0;
+  let activeTooltipButton = null;
 
   // ===== 配色工具函数 =====
   function clamp(value, min, max) {
@@ -1334,6 +1653,10 @@
     }, 2200);
   }
 
+  function getBaseFontSize() {
+    return Math.round(15 * state.fontScale * 10) / 10;
+  }
+
   function copyText(text) {
     const fallback = () => new Promise((resolve, reject) => {
       try {
@@ -1456,6 +1779,7 @@
     });
     dom.copyFrameworkButton.textContent = "复制 " + EXPORT_MODES.find((mode) => mode.id === state.exportMode).label + " 主题";
     dom.statusText.textContent = "当前色系：" + state.presetName + " · 当前角色：" + getRole(state.selectedRoleId).name;
+    dom.zoomValue.textContent = Math.round(state.fontScale * 100) + "%";
   }
 
   function refreshRoleRows() {
@@ -1480,36 +1804,61 @@
   }
 
   // ===== 左侧当前角色工作区 =====
-  function buildQuickActions(roleId) {
+  function buildQuickActionSections(roleId) {
     const base = getRoleDisplayHex(roleId);
     const hsb = hexToHsb(base);
-    return [
-      { label: "互补", hex: rotateHue(base, 180) },
-      { label: "邻近 -24°", hex: rotateHue(base, -24) },
-      { label: "邻近 +24°", hex: rotateHue(base, 24) },
-      { label: "更亮", hex: hsbToHex(hsb.h, hsb.s, clamp(hsb.b + 12, 0, 100)) },
-      { label: "更深", hex: hsbToHex(hsb.h, hsb.s, clamp(hsb.b - 12, 0, 100)) },
-      { label: "更鲜", hex: hsbToHex(hsb.h, clamp(hsb.s + 14, 0, 100), hsb.b) },
-      { label: "更柔", hex: hsbToHex(hsb.h, clamp(hsb.s - 14, 0, 100), hsb.b) },
-      { label: "分裂互补", hex: rotateHue(base, 150) }
-    ];
+    const pageHsb = hexToHsb(getRoleDisplayHex("page-bg"));
+    return {
+      harmony: [
+        { label: "互补", hex: rotateHue(base, 180) },
+        { label: "邻近 -24°", hex: rotateHue(base, -24) },
+        { label: "邻近 +24°", hex: rotateHue(base, 24) },
+        { label: "分裂互补 -150°", hex: rotateHue(base, -150) },
+        { label: "分裂互补 +150°", hex: rotateHue(base, 150) },
+        { label: "高对比", hex: hsbToHex(hsb.h, Math.max(hsb.s, 48), pageHsb.b >= 52 ? 24 : 92) }
+      ],
+      adjust: [
+        { label: "更亮", hex: hsbToHex(hsb.h, hsb.s, clamp(hsb.b + 12, 0, 100)) },
+        { label: "更深", hex: hsbToHex(hsb.h, hsb.s, clamp(hsb.b - 12, 0, 100)) },
+        { label: "更鲜", hex: hsbToHex(hsb.h, clamp(hsb.s + 14, 0, 100), hsb.b) },
+        { label: "更柔", hex: hsbToHex(hsb.h, clamp(hsb.s - 14, 0, 100), hsb.b) },
+        { label: "偏灰中和", hex: mixHex(base, pageHsb.b >= 52 ? "#FFFFFF" : "#000000", 0.22) },
+        { label: "更偏品牌", hex: mixHex(base, getRoleDisplayHex("brand"), 0.42) }
+      ]
+    };
   }
 
-  function renderQuickActions() {
-    dom.quickActionGrid.innerHTML = "";
-    buildQuickActions(state.selectedRoleId).forEach((item) => {
+  function renderQuickActionSection(container, items) {
+    container.innerHTML = "";
+    items.forEach((item) => {
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "quick-action";
+      button.className = "modal-action";
       button.innerHTML =
-        '<div class="quick-swatch" style="background:' + item.hex + '"></div>' +
-        '<div class="quick-name">' + item.label + "</div>" +
-        '<div class="quick-meta">' + item.hex + "</div>";
+        '<div class="modal-action-swatch" style="background:' + item.hex + '"></div>' +
+        '<div class="modal-action-name">' + item.label + "</div>" +
+        '<div class="modal-action-meta">' + item.hex + "</div>";
       button.addEventListener("click", () => {
         setRoleColor(state.selectedRoleId, item.hex, false);
+        if (dom.quickReplaceModal.hidden !== true) {
+          updateQuickReplaceModal();
+        }
       });
-      dom.quickActionGrid.appendChild(button);
+      container.appendChild(button);
     });
+  }
+
+  function updateQuickReplaceModal() {
+    const role = getRole(state.selectedRoleId);
+    const hex = getRoleDisplayHex(role.id);
+    const hsb = hexToHsb(hex);
+    const sections = buildQuickActionSections(role.id);
+
+    dom.modalCurrentSwatch.style.background = hex;
+    dom.modalRoleName.textContent = role.name;
+    dom.modalRoleMeta.textContent = hex + " · H " + hsb.h + "° · S " + hsb.s + "% · B " + hsb.b + "%";
+    renderQuickActionSection(dom.quickHarmonyGrid, sections.harmony);
+    renderQuickActionSection(dom.quickAdjustGrid, sections.adjust);
   }
 
   function createCheckRow(status, text) {
@@ -1639,7 +1988,7 @@
     dom.sliderBValue.textContent = hsb.b + "%";
 
     updateSliderTracks(hsb);
-    renderQuickActions();
+    updateQuickReplaceModal();
 
     dom.roleChecks.innerHTML = "";
     buildRoleChecks(role.id, hex).forEach((item) => {
@@ -2282,6 +2631,7 @@
   function getPreviewDocumentCss() {
     return `
       :root {
+        --preview-font-scale: 1;
         --page-bg: #F5F0E8;
         --nav-bg: #FFFFFF;
         --hero-bg: #F0FAFF;
@@ -2322,6 +2672,14 @@
         color: var(--body-text);
         font: 15px/1.7 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+
+      #previewRoot {
+        min-height: 100%;
+        transform-origin: top left;
+        transform: scale(var(--preview-font-scale));
+        width: calc(100% / var(--preview-font-scale));
       }
 
       iframe, button, input { font: inherit; }
@@ -2723,6 +3081,52 @@
       }
       .docs-footer-title { font-size: 20px; font-weight: 900; }
       .docs-footer p { margin: 8px 0 0; font-size: 13px; opacity: 0.88; }
+
+      @media (max-width: 980px) {
+        .lp-hero,
+        .dash-grid,
+        .data-grid,
+        .lp-banner,
+        .docs-shell,
+        .dash-shell,
+        .data-topbar,
+        .docs-feedback,
+        .docs-footer,
+        .dash-bottom {
+          grid-template-columns: 1fr;
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .lp-grid,
+        .lp-price-grid,
+        .dash-metrics,
+        .dash-card-grid,
+        .data-summary,
+        .docs-key-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .docs-shell,
+        .dash-shell {
+          display: block;
+        }
+
+        .docs-side,
+        .dash-side {
+          border-right: 0;
+          border-bottom: 1px solid var(--line-soft);
+        }
+
+        .data-filters,
+        .lp-links,
+        .lp-footer,
+        .docs-footer,
+        .docs-feedback,
+        .dash-bottom {
+          justify-content: flex-start;
+        }
+      }
     `;
   }
 
@@ -2734,7 +3138,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <style>${getPreviewDocumentCss()}</style>
       </head>
-      <body>${getPreviewBody(modeId)}</body>
+      <body><div id="previewRoot">${getPreviewBody(modeId)}</div></body>
       </html>`;
   }
 
@@ -2754,6 +3158,7 @@
     root.style.setProperty("--line-soft", dark ? "rgba(255,255,255,0.08)" : "rgba(17,24,39,0.09)");
     root.style.setProperty("--line-mid", dark ? "rgba(255,255,255,0.14)" : "rgba(17,24,39,0.12)");
     root.style.setProperty("--canvas-shadow", dark ? "0 18px 40px rgba(0,0,0,0.32)" : "0 18px 40px rgba(28,23,17,0.08)");
+    root.style.setProperty("--preview-font-scale", state.fontScale.toFixed(2));
   }
 
   function syncPreviewRoleHighlight(animate) {
@@ -2791,10 +3196,12 @@
   function resizePreviewFrame() {
     const frameDoc = dom.previewFrame.contentDocument;
     if (!frameDoc || !frameDoc.documentElement) return;
+    const previewRoot = frameDoc.getElementById("previewRoot");
     const height = Math.max(
       frameDoc.documentElement.scrollHeight,
       frameDoc.body ? frameDoc.body.scrollHeight : 0,
-      1120
+      previewRoot ? previewRoot.scrollHeight * state.fontScale : 0,
+      1120 * state.fontScale
     );
     dom.previewFrame.style.height = height + 2 + "px";
   }
@@ -2827,6 +3234,8 @@
     COLOR_ROLES.forEach((role) => {
       lines.push("  " + role.cssVar + ": " + getRoleDisplayHex(role.id) + "; /* " + role.name + " */");
     });
+    lines.push("  --theme-font-scale: " + state.fontScale.toFixed(2) + "; /* 预览字号倍率 */");
+    lines.push("  --theme-font-size-base: " + getBaseFontSize() + "px; /* 建议基础字号 */");
     lines.push("}");
     return lines.join("\n");
   }
@@ -2854,6 +3263,7 @@
       "  --border: " + toHslToken(border) + ";",
       "  --input: " + toHslToken(border) + ";",
       "  --ring: " + toHslToken(mixHex(getRoleDisplayHex("cta-bg"), getRoleDisplayHex("page-bg"), 0.14)) + ";",
+      "  --font-size-base: " + getBaseFontSize() + "px;",
       "  --radius: 1rem;",
       "}",
       "",
@@ -2887,6 +3297,7 @@
       "    colorBorder: '" + border + "',",
       "    colorBorderSecondary: '" + mixHex(border, '#FFFFFF', 0.24) + "',",
       "    colorLink: '" + getRoleDisplayHex("brand") + "',",
+      "    fontSize: " + getBaseFontSize() + ",",
       "    borderRadius: 16,",
       "    controlHeight: 40",
       "  }",
@@ -2915,6 +3326,7 @@
       "  --el-text-color-primary: " + heading + ";",
       "  --el-text-color-regular: " + getRoleDisplayHex("body-text") + ";",
       "  --el-text-color-secondary: " + getRoleDisplayHex("muted") + ";",
+      "  --el-font-size-base: " + getBaseFontSize() + "px;",
       "  --el-bg-color: " + getRoleDisplayHex("card-bg") + ";",
       "  --el-bg-color-page: " + page + ";",
       "  --el-bg-color-overlay: " + getRoleDisplayHex("nav-bg") + ";",
@@ -2949,6 +3361,18 @@
     refreshPalette();
     updateCurrentRoleWorkbench();
     renderPreviewFrame(false, false);
+  }
+
+  function applyFontScale() {
+    document.documentElement.style.setProperty("--ui-font-scale", state.fontScale.toFixed(2));
+    refreshToolbarState();
+    resizePreviewFrame();
+    syncPreviewFrame(false);
+  }
+
+  function setFontScale(nextScale) {
+    state.fontScale = clamp(Math.round(nextScale * 10) / 10, 0.9, 1.3);
+    applyFontScale();
   }
 
   function setPreviewMode(modeId) {
@@ -2989,6 +3413,34 @@
     document.documentElement.style.setProperty("--ui-accent-border", alphaColor(brand, dark ? 0.56 : 0.44));
   }
 
+  function openTooltip(button) {
+    closeTooltip();
+    const tooltip = document.getElementById(button.getAttribute("aria-controls"));
+    if (!tooltip) return;
+    button.setAttribute("aria-expanded", "true");
+    tooltip.classList.add("is-open");
+    activeTooltipButton = button;
+  }
+
+  function closeTooltip() {
+    if (!activeTooltipButton) return;
+    const tooltip = document.getElementById(activeTooltipButton.getAttribute("aria-controls"));
+    activeTooltipButton.setAttribute("aria-expanded", "false");
+    if (tooltip) tooltip.classList.remove("is-open");
+    activeTooltipButton = null;
+  }
+
+  function openQuickReplaceModal() {
+    updateQuickReplaceModal();
+    dom.quickReplaceModal.hidden = false;
+    dom.closeQuickReplaceButton.focus();
+  }
+
+  function closeQuickReplaceModal() {
+    dom.quickReplaceModal.hidden = true;
+    dom.openQuickReplaceButton.focus();
+  }
+
   // ===== 事件 =====
   function onSliderInput() {
     const h = parseInt(dom.sliderH.value, 10);
@@ -3001,6 +3453,14 @@
     dom.sliderH.addEventListener("input", onSliderInput);
     dom.sliderS.addEventListener("input", onSliderInput);
     dom.sliderB.addEventListener("input", onSliderInput);
+    dom.zoomOutButton.addEventListener("click", () => setFontScale(state.fontScale - 0.1));
+    dom.zoomInButton.addEventListener("click", () => setFontScale(state.fontScale + 0.1));
+    dom.zoomValue.addEventListener("click", () => setFontScale(1));
+    dom.openQuickReplaceButton.addEventListener("click", openQuickReplaceModal);
+    dom.closeQuickReplaceButton.addEventListener("click", closeQuickReplaceModal);
+    dom.quickReplaceModal.addEventListener("click", (event) => {
+      if (event.target === dom.quickReplaceModal) closeQuickReplaceModal();
+    });
 
     dom.copyCssButtonTop.addEventListener("click", () => {
       copyText(generateCssVariables())
@@ -3024,6 +3484,28 @@
     dom.previewFrame.addEventListener("load", () => {
       syncPreviewFrame(true);
     });
+    window.addEventListener("resize", () => {
+      window.requestAnimationFrame(resizePreviewFrame);
+    });
+
+    document.querySelectorAll("[data-tooltip-button]").forEach((button) => {
+      button.addEventListener("click", (event) => {
+        event.stopPropagation();
+        if (activeTooltipButton === button) closeTooltip();
+        else openTooltip(button);
+      });
+    });
+
+    document.addEventListener("click", () => {
+      closeTooltip();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        closeTooltip();
+        if (!dom.quickReplaceModal.hidden) closeQuickReplaceModal();
+      }
+    });
   }
 
   // ===== 初始化 =====
@@ -3034,13 +3516,16 @@
     dom.copyFrameworkButton = document.getElementById("copyFrameworkButton");
     dom.copyCssButtonTop = document.getElementById("copyCssButtonTop");
     dom.copyCssButtonBottom = document.getElementById("copyCssButtonBottom");
+    dom.zoomOutButton = document.getElementById("zoomOutButton");
+    dom.zoomInButton = document.getElementById("zoomInButton");
+    dom.zoomValue = document.getElementById("zoomValue");
     dom.rolesList = document.getElementById("rolesList");
     dom.currentRoleSwatch = document.getElementById("currentRoleSwatch");
     dom.currentRoleName = document.getElementById("currentRoleName");
     dom.currentRoleHex = document.getElementById("currentRoleHex");
     dom.currentRoleHsb = document.getElementById("currentRoleHsb");
     dom.roleUsageList = document.getElementById("roleUsageList");
-    dom.quickActionGrid = document.getElementById("quickActionGrid");
+    dom.openQuickReplaceButton = document.getElementById("openQuickReplaceButton");
     dom.sliderH = document.getElementById("sliderH");
     dom.sliderS = document.getElementById("sliderS");
     dom.sliderB = document.getElementById("sliderB");
@@ -3062,6 +3547,13 @@
     dom.statusText = document.getElementById("statusText");
     dom.paletteStrip = document.getElementById("paletteStrip");
     dom.toast = document.getElementById("toast");
+    dom.quickReplaceModal = document.getElementById("quickReplaceModal");
+    dom.closeQuickReplaceButton = document.getElementById("closeQuickReplaceButton");
+    dom.modalCurrentSwatch = document.getElementById("modalCurrentSwatch");
+    dom.modalRoleName = document.getElementById("modalRoleName");
+    dom.modalRoleMeta = document.getElementById("modalRoleMeta");
+    dom.quickHarmonyGrid = document.getElementById("quickHarmonyGrid");
+    dom.quickAdjustGrid = document.getElementById("quickAdjustGrid");
   }
 
   function init() {
@@ -3072,6 +3564,7 @@
     renderRolesList();
     renderPaletteStrip();
     bindEvents();
+    applyFontScale();
     setExportMode(state.exportMode);
     applyPreset(state.presetName);
     selectRole(state.selectedRoleId, true);
