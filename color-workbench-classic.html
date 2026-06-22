@@ -1,0 +1,2063 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>配色工作台 · 经典版</title>
+<style>
+/* ===== 全局重置与基础 ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 15px;
+  background: #f0f0f0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ===== 顶部工具栏 ===== */
+#toolbar {
+  background: #1a1a1a;
+  color: #fff;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  z-index: 100;
+}
+#toolbar .toolbar-label {
+  font-size: 13px;
+  color: #888;
+  white-space: nowrap;
+  margin-right: 4px;
+}
+.preset-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #2a2a2a;
+  border: 1px solid #3a3a3a;
+  color: #ddd;
+  padding: 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: background 0.15s, border-color 0.15s;
+  white-space: nowrap;
+}
+.preset-btn:hover { background: #3a3a3a; border-color: #555; color: #fff; }
+.preset-btn.active { border-color: #4a9eff; color: #4a9eff; }
+.preset-dots {
+  display: flex;
+  gap: 3px;
+}
+.preset-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+.toolbar-spacer { flex: 1; }
+.toolbar-action-btn {
+  background: #2563eb;
+  border: none;
+  color: #fff;
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background 0.15s;
+}
+.toolbar-action-btn:hover { background: #1d4ed8; }
+
+/* ===== 主布局 ===== */
+#main {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* ===== 左栏 ===== */
+#left-panel {
+  width: 280px;
+  flex-shrink: 0;
+  background: #fff;
+  border-right: 1px solid #e5e5e5;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+#roles-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 0;
+}
+#roles-list::-webkit-scrollbar { width: 4px; }
+#roles-list::-webkit-scrollbar-thumb { background: #ddd; border-radius: 2px; }
+
+.role-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 12px;
+  cursor: pointer;
+  border-left: 3px solid transparent;
+  transition: background 0.15s, border-color 0.15s;
+  position: relative;
+}
+.role-item:hover { background: #f5f5f5; }
+.role-item.active {
+  background: #eff6ff;
+  border-left-color: #2563eb;
+}
+
+.role-swatch-wrap {
+  position: relative;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.role-swatch {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid rgba(0,0,0,0.08);
+  cursor: pointer;
+  transition: transform 0.15s;
+  display: block;
+}
+.role-swatch:hover { transform: scale(1.08); }
+.role-color-input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+}
+
+.role-info { flex: 1; min-width: 0; }
+.role-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1a1a1a;
+  line-height: 1.3;
+}
+.role-hex {
+  font-size: 13px;
+  font-family: 'SF Mono', 'Consolas', monospace;
+  color: #555;
+  margin-top: 1px;
+}
+.role-desc {
+  font-size: 12px;
+  color: #888;
+  line-height: 1.5;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ===== HSB 调色区（左栏底部固定）===== */
+#hsb-panel {
+  flex-shrink: 0;
+  border-top: 1px solid #e5e5e5;
+  background: #fafafa;
+  padding: 12px 14px;
+}
+#hsb-role-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin-bottom: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hsb-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.hsb-label {
+  font-size: 14px;
+  font-weight: 600;
+  width: 16px;
+  color: #333;
+  flex-shrink: 0;
+}
+.hsb-slider {
+  flex: 1;
+  -webkit-appearance: none;
+  height: 14px;
+  border-radius: 7px;
+  outline: none;
+  cursor: pointer;
+  border: 1px solid rgba(0,0,0,0.1);
+}
+.hsb-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid rgba(0,0,0,0.3);
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+}
+.hsb-val {
+  font-size: 13px;
+  font-family: 'SF Mono', 'Consolas', monospace;
+  width: 32px;
+  text-align: right;
+  color: #444;
+  flex-shrink: 0;
+}
+.hsb-hex-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid #eee;
+}
+.hsb-hex-label { font-size: 13px; color: #666; }
+.hsb-hex-val {
+  font-size: 14px;
+  font-family: 'SF Mono', 'Consolas', monospace;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+.hsb-preview-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 5px;
+  border: 1px solid rgba(0,0,0,0.1);
+  margin-left: auto;
+}
+
+/* ===== 中间预览区 ===== */
+#preview-panel {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-width: 0;
+  background: #e8e8e8;
+}
+#preview-panel::-webkit-scrollbar { width: 6px; }
+#preview-panel::-webkit-scrollbar-thumb { background: #bbb; border-radius: 3px; }
+
+/* ===== 官网预览 CSS 变量 ===== */
+#site-preview {
+  --page-bg: #F5F0E8;
+  --nav-bg: #ffffff;
+  --hero-bg: #F0FAFF;
+  --brand: #5aaac5;
+  --title-accent: #E8655A;
+  --cta-bg: #E8655A;
+  --cta-text: #ffffff;
+  --heading: #1a2a35;
+  --body-text: #5a7a8a;
+  --muted: #8aaabb;
+  --card-bg: #ffffff;
+  --icon-bg: #E5F5FB;
+  --feature-bg: #F0FAFF;
+  --review-bg: #F5F0E8;
+  --cta-banner-bg: #A8D8EA;
+  --banner-title: #1a3a4a;
+  --footer-bg: #7ABDD4;
+  --footer-text: #1a3a4a;
+  --star: #E8655A;
+
+  font-size: 14px;
+  font-family: system-ui, -apple-system, sans-serif;
+  background: var(--page-bg);
+  transition: all 0.2s ease;
+  min-width: 700px;
+}
+
+/* ===== 导航 ===== */
+.site-nav {
+  background: var(--nav-bg);
+  padding: 14px 48px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  border-bottom: 1px solid rgba(0,0,0,0.06);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+.site-logo {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--brand);
+  letter-spacing: -0.5px;
+}
+.site-logo span { color: var(--heading); }
+.nav-links {
+  display: flex;
+  gap: 20px;
+  flex: 1;
+}
+.nav-links a {
+  font-size: 13px;
+  color: var(--body-text);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--brand); }
+.nav-cta {
+  background: var(--cta-bg);
+  color: var(--cta-text);
+  padding: 7px 18px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.nav-cta:hover { opacity: 0.85; }
+
+/* ===== Hero ===== */
+.site-hero {
+  background: var(--hero-bg);
+  padding: 60px 48px;
+  display: flex;
+  align-items: center;
+  gap: 48px;
+}
+.hero-text { flex: 1; }
+.hero-badge {
+  display: inline-block;
+  background: var(--icon-bg);
+  color: var(--brand);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 20px;
+  margin-bottom: 16px;
+  letter-spacing: 0.3px;
+}
+.hero-title {
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--heading);
+  line-height: 1.2;
+  margin-bottom: 12px;
+}
+.hero-title em {
+  color: var(--title-accent);
+  font-style: normal;
+}
+.hero-subtitle {
+  font-size: 15px;
+  color: var(--body-text);
+  line-height: 1.7;
+  margin-bottom: 24px;
+  max-width: 420px;
+}
+.hero-btns { display: flex; gap: 12px; }
+.btn-primary {
+  background: var(--cta-bg);
+  color: var(--cta-text);
+  padding: 10px 22px;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.btn-primary:hover { opacity: 0.85; }
+.btn-secondary {
+  background: transparent;
+  color: var(--brand);
+  padding: 10px 22px;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 500;
+  border: 2px solid var(--brand);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.btn-secondary:hover { background: var(--icon-bg); }
+.hero-visual {
+  width: 340px;
+  flex-shrink: 0;
+}
+.hero-mockup {
+  background: var(--card-bg);
+  border-radius: 12px;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.12);
+  padding: 16px;
+  border: 1px solid rgba(0,0,0,0.06);
+}
+.mockup-bar {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+  align-items: center;
+}
+.mockup-dot {
+  width: 9px; height: 9px;
+  border-radius: 50%;
+}
+.mockup-title-bar {
+  flex: 1;
+  height: 9px;
+  background: var(--icon-bg);
+  border-radius: 4px;
+  margin-left: 6px;
+}
+.mockup-stat-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.mockup-stat {
+  flex: 1;
+  background: var(--icon-bg);
+  border-radius: 7px;
+  padding: 10px;
+  text-align: center;
+}
+.mockup-stat-val {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--brand);
+}
+.mockup-stat-label {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.mockup-chart {
+  background: var(--icon-bg);
+  border-radius: 7px;
+  height: 70px;
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  padding: 10px 10px 0;
+  overflow: hidden;
+}
+.chart-bar {
+  flex: 1;
+  border-radius: 3px 3px 0 0;
+  background: var(--brand);
+  opacity: 0.7;
+}
+
+/* ===== 客户 Logo 条 ===== */
+.logo-strip {
+  background: var(--page-bg);
+  padding: 24px 48px;
+  border-top: 1px solid rgba(0,0,0,0.06);
+  border-bottom: 1px solid rgba(0,0,0,0.06);
+}
+.logo-strip-label {
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 14px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.logo-items {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.logo-item {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0.5px;
+  opacity: 0.6;
+}
+
+/* ===== 功能介绍区 ===== */
+.site-features {
+  background: var(--feature-bg);
+  padding: 56px 48px;
+}
+.section-header { text-align: center; margin-bottom: 36px; }
+.section-tag {
+  display: inline-block;
+  background: var(--icon-bg);
+  color: var(--brand);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 20px;
+  margin-bottom: 10px;
+}
+.section-title {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--heading);
+  margin-bottom: 8px;
+}
+.section-title em { color: var(--title-accent); font-style: normal; }
+.section-sub {
+  font-size: 14px;
+  color: var(--body-text);
+  max-width: 500px;
+  margin: 0 auto;
+  line-height: 1.7;
+}
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.feature-card {
+  background: var(--card-bg);
+  border-radius: 10px;
+  padding: 20px;
+  border: 1px solid rgba(0,0,0,0.06);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.feature-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 24px rgba(0,0,0,0.08);
+}
+.feature-icon {
+  width: 40px;
+  height: 40px;
+  background: var(--icon-bg);
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  margin-bottom: 12px;
+}
+.feature-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--heading);
+  margin-bottom: 6px;
+}
+.feature-desc {
+  font-size: 13px;
+  color: var(--body-text);
+  line-height: 1.6;
+}
+
+/* ===== 用户评价区 ===== */
+.site-reviews {
+  background: var(--review-bg);
+  padding: 56px 48px;
+}
+.reviews-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.review-card {
+  background: var(--card-bg);
+  border-radius: 10px;
+  padding: 20px;
+  border: 1px solid rgba(0,0,0,0.06);
+}
+.review-stars {
+  color: var(--star);
+  font-size: 14px;
+  margin-bottom: 10px;
+  letter-spacing: 1px;
+}
+.review-text {
+  font-size: 13px;
+  color: var(--body-text);
+  line-height: 1.7;
+  margin-bottom: 14px;
+  font-style: italic;
+}
+.reviewer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.reviewer-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--icon-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--brand);
+  flex-shrink: 0;
+}
+.reviewer-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--heading);
+}
+.reviewer-role {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 1px;
+}
+
+/* ===== 定价区 ===== */
+.site-pricing {
+  background: var(--page-bg);
+  padding: 56px 48px;
+}
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  max-width: 780px;
+  margin: 0 auto;
+}
+.price-card {
+  background: var(--card-bg);
+  border-radius: 10px;
+  padding: 24px;
+  border: 1px solid rgba(0,0,0,0.08);
+  text-align: center;
+  transition: transform 0.2s;
+}
+.price-card.featured {
+  background: var(--cta-bg);
+  border-color: transparent;
+  transform: scale(1.04);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+}
+.price-card.featured .price-name,
+.price-card.featured .price-val,
+.price-card.featured .price-period,
+.price-card.featured .price-feature { color: var(--cta-text) !important; }
+.price-badge {
+  display: inline-block;
+  background: rgba(255,255,255,0.25);
+  color: var(--cta-text);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+  margin-bottom: 12px;
+}
+.price-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--heading);
+  margin-bottom: 10px;
+}
+.price-val {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--heading);
+}
+.price-period {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+.price-features {
+  list-style: none;
+  margin-bottom: 18px;
+  text-align: left;
+}
+.price-feature {
+  font-size: 12px;
+  color: var(--body-text);
+  padding: 4px 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.price-feature::before {
+  content: '✓';
+  color: var(--brand);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.price-card.featured .price-feature::before { color: var(--cta-text); }
+.price-btn {
+  width: 100%;
+  padding: 9px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 2px solid var(--cta-bg);
+  background: transparent;
+  color: var(--cta-bg);
+  transition: background 0.2s, color 0.2s;
+}
+.price-card.featured .price-btn {
+  background: rgba(255,255,255,0.2);
+  border-color: rgba(255,255,255,0.5);
+  color: var(--cta-text);
+}
+.price-btn:hover { background: var(--cta-bg); color: var(--cta-text); }
+.price-card.featured .price-btn:hover { background: rgba(255,255,255,0.35); }
+
+/* ===== CTA横幅 ===== */
+.site-cta-banner {
+  background: var(--cta-banner-bg);
+  padding: 56px 48px;
+  text-align: center;
+}
+.cta-banner-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--banner-title);
+  margin-bottom: 12px;
+  line-height: 1.3;
+}
+.cta-banner-sub {
+  font-size: 14px;
+  color: var(--banner-title);
+  opacity: 0.7;
+  margin-bottom: 24px;
+  line-height: 1.6;
+}
+.cta-banner-btn {
+  background: var(--cta-bg);
+  color: var(--cta-text);
+  padding: 12px 32px;
+  border-radius: 7px;
+  font-size: 15px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: opacity 0.2s;
+  margin: 0 6px;
+}
+.cta-banner-btn:hover { opacity: 0.85; }
+.cta-banner-btn-ghost {
+  background: transparent;
+  color: var(--banner-title);
+  padding: 12px 32px;
+  border-radius: 7px;
+  font-size: 15px;
+  font-weight: 600;
+  border: 2px solid var(--banner-title);
+  cursor: pointer;
+  transition: background 0.2s;
+  opacity: 0.8;
+  margin: 0 6px;
+}
+
+/* ===== 页脚 ===== */
+.site-footer {
+  background: var(--footer-bg);
+  padding: 28px 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.footer-logo {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--footer-text);
+}
+.footer-copy {
+  font-size: 12px;
+  color: var(--footer-text);
+  opacity: 0.7;
+}
+.footer-links {
+  display: flex;
+  gap: 16px;
+}
+.footer-links a {
+  font-size: 12px;
+  color: var(--footer-text);
+  text-decoration: none;
+  opacity: 0.7;
+}
+.footer-links a:hover { opacity: 1; }
+
+/* ===== 右栏 ===== */
+#right-panel {
+  width: 240px;
+  flex-shrink: 0;
+  background: #fff;
+  border-left: 1px solid #e5e5e5;
+  overflow-y: auto;
+  padding: 12px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+#right-panel::-webkit-scrollbar { width: 4px; }
+#right-panel::-webkit-scrollbar-thumb { background: #ddd; border-radius: 2px; }
+
+.guide-section {
+  margin-bottom: 14px;
+  background: #f9f9f9;
+  border-radius: 8px;
+  padding: 10px 12px;
+  border: 1px solid #eee;
+}
+.guide-section-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #444;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-bottom: 7px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.guide-section-title .icon { font-size: 13px; }
+
+/* 当前角色状态 */
+#guide-role-name { font-size: 14px; font-weight: 600; color: #1a1a1a; }
+.guide-hex { font-family: monospace; font-size: 13px; color: #555; }
+.guide-hsb { font-family: monospace; font-size: 12px; color: #888; }
+
+/* 判断标注 */
+.check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 3px 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #444;
+}
+.check-ok { color: #16a34a; font-weight: 600; flex-shrink: 0; }
+.check-warn { color: #ea580c; font-weight: 600; flex-shrink: 0; }
+.check-info { color: #2563eb; font-weight: 600; flex-shrink: 0; }
+
+/* 和谐色块 */
+.harmony-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.harmony-swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  border: 1px solid rgba(0,0,0,0.1);
+  cursor: pointer;
+  title: attr(data-hex);
+  position: relative;
+}
+.harmony-label {
+  font-size: 11px;
+  color: #888;
+  margin-top: 4px;
+}
+.harmony-group { margin-bottom: 6px; }
+.harmony-group-title { font-size: 11px; color: #666; margin-bottom: 3px; }
+
+/* ===== 底部状态栏 ===== */
+#statusbar {
+  background: #1a1a1a;
+  height: 44px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  overflow: hidden;
+}
+.status-label { font-size: 12px; color: #666; flex-shrink: 0; }
+#palette-strip {
+  display: flex;
+  gap: 3px;
+  flex: 1;
+  overflow: hidden;
+}
+.palette-swatch {
+  height: 26px;
+  flex: 1;
+  border-radius: 4px;
+  min-width: 14px;
+  cursor: pointer;
+  border: 1px solid rgba(255,255,255,0.1);
+  transition: transform 0.15s;
+  position: relative;
+}
+.palette-swatch:hover {
+  transform: scaleY(1.2);
+  z-index: 10;
+}
+.copy-css-btn {
+  background: #333;
+  border: 1px solid #555;
+  color: #ccc;
+  padding: 5px 12px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 12px;
+  transition: background 0.15s;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.copy-css-btn:hover { background: #444; color: #fff; }
+
+/* ===== 通知 Toast ===== */
+#toast {
+  position: fixed;
+  bottom: 60px;
+  left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  background: #1a1a1a;
+  color: #fff;
+  padding: 8px 20px;
+  border-radius: 6px;
+  font-size: 13px;
+  opacity: 0;
+  transition: opacity 0.2s, transform 0.2s;
+  pointer-events: none;
+  z-index: 9999;
+  white-space: nowrap;
+}
+#toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* 60-30-10 圆饼示意 */
+.rule-viz {
+  display: flex;
+  height: 10px;
+  border-radius: 5px;
+  overflow: hidden;
+  margin-top: 5px;
+  gap: 2px;
+}
+.rule-viz-seg {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.3s;
+}
+</style>
+</head>
+<body>
+
+<!-- 顶部工具栏 -->
+<div id="toolbar">
+  <span class="toolbar-label">色系：</span>
+  <div id="preset-btns"></div>
+  <div class="toolbar-spacer"></div>
+  <button class="toolbar-action-btn" onclick="exportCSS()">导出 CSS 变量</button>
+</div>
+
+<!-- 主区域 -->
+<div id="main">
+
+  <!-- 左栏：颜色角色 + HSB调色 -->
+  <div id="left-panel">
+    <div id="roles-list"></div>
+    <!-- HSB 调色区（固定在左栏底部）-->
+    <div id="hsb-panel">
+      <div id="hsb-role-name">请选择颜色角色</div>
+      <div class="hsb-row">
+        <span class="hsb-label">H</span>
+        <input type="range" class="hsb-slider" id="h-slider" min="0" max="360" value="0">
+        <span class="hsb-val" id="h-val">0°</span>
+      </div>
+      <div class="hsb-row">
+        <span class="hsb-label">S</span>
+        <input type="range" class="hsb-slider" id="s-slider" min="0" max="100" value="0">
+        <span class="hsb-val" id="s-val">0%</span>
+      </div>
+      <div class="hsb-row">
+        <span class="hsb-label">B</span>
+        <input type="range" class="hsb-slider" id="b-slider" min="0" max="100" value="100">
+        <span class="hsb-val" id="b-val">100%</span>
+      </div>
+      <div class="hsb-hex-row">
+        <span class="hsb-hex-label">HEX</span>
+        <span class="hsb-hex-val" id="hsb-hex-display">#ffffff</span>
+        <div class="hsb-preview-swatch" id="hsb-preview-swatch"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 中间：官网预览 -->
+  <div id="preview-panel">
+    <div id="site-preview">
+
+      <!-- 导航 -->
+      <nav class="site-nav">
+        <div class="site-logo">Nova<span>App</span></div>
+        <div class="nav-links">
+          <a href="#">功能</a>
+          <a href="#">定价</a>
+          <a href="#">案例</a>
+          <a href="#">博客</a>
+          <a href="#">关于</a>
+        </div>
+        <button class="nav-cta">免费开始</button>
+      </nav>
+
+      <!-- Hero 区 -->
+      <section class="site-hero">
+        <div class="hero-text">
+          <div class="hero-badge">✦ 全新 2.0 版本发布</div>
+          <h1 class="hero-title">让团队协作<br><em>提效 3 倍</em></h1>
+          <p class="hero-subtitle">NovaApp 整合任务管理、即时沟通与数据看板，帮助你的团队在同一平台上高效运转，减少切换成本。</p>
+          <div class="hero-btns">
+            <button class="btn-primary">免费开始使用</button>
+            <button class="btn-secondary">观看演示 →</button>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="hero-mockup">
+            <div class="mockup-bar">
+              <div class="mockup-dot" style="background:#ff5f57"></div>
+              <div class="mockup-dot" style="background:#ffbd2e"></div>
+              <div class="mockup-dot" style="background:#28c940"></div>
+              <div class="mockup-title-bar"></div>
+            </div>
+            <div class="mockup-stat-row">
+              <div class="mockup-stat">
+                <div class="mockup-stat-val">98%</div>
+                <div class="mockup-stat-label">满意度</div>
+              </div>
+              <div class="mockup-stat">
+                <div class="mockup-stat-val">3x</div>
+                <div class="mockup-stat-label">效率提升</div>
+              </div>
+              <div class="mockup-stat">
+                <div class="mockup-stat-val">500+</div>
+                <div class="mockup-stat-label">企业客户</div>
+              </div>
+            </div>
+            <div class="mockup-chart">
+              <div class="chart-bar" style="height:40%"></div>
+              <div class="chart-bar" style="height:55%"></div>
+              <div class="chart-bar" style="height:45%"></div>
+              <div class="chart-bar" style="height:70%"></div>
+              <div class="chart-bar" style="height:60%"></div>
+              <div class="chart-bar" style="height:85%"></div>
+              <div class="chart-bar" style="height:75%"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 客户 Logo 条 -->
+      <div class="logo-strip">
+        <div class="logo-strip-label">深受 500+ 企业信赖</div>
+        <div class="logo-items">
+          <div class="logo-item">Acme Inc</div>
+          <div class="logo-item">Globex</div>
+          <div class="logo-item">Initech</div>
+          <div class="logo-item">Umbrella</div>
+          <div class="logo-item">Stark Co</div>
+          <div class="logo-item">Wayne Ent</div>
+        </div>
+      </div>
+
+      <!-- 功能区 -->
+      <section class="site-features">
+        <div class="section-header">
+          <div class="section-tag">核心功能</div>
+          <div class="section-title">一站式<em>协作平台</em></div>
+          <div class="section-sub">从任务分配到数据分析，NovaApp 覆盖团队日常工作全流程</div>
+        </div>
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon">📋</div>
+            <div class="feature-title">智能任务管理</div>
+            <div class="feature-desc">拖拽式看板，自动优先级排序，截止日期智能提醒，让任务不再遗漏。</div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">💬</div>
+            <div class="feature-title">即时协同沟通</div>
+            <div class="feature-desc">内嵌频道与私信，支持文件预览与表情回应，沟通上下文一目了然。</div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">📊</div>
+            <div class="feature-title">数据看板分析</div>
+            <div class="feature-desc">实时数据可视化，自定义指标卡，帮助管理层快速做出决策。</div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🔗</div>
+            <div class="feature-title">200+ 工具集成</div>
+            <div class="feature-desc">与 Slack、GitHub、Google Drive 无缝联动，减少工具切换成本。</div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🔒</div>
+            <div class="feature-title">企业级安全</div>
+            <div class="feature-desc">SOC 2 认证，端到端加密，细粒度权限控制，数据安全有保障。</div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">⚡</div>
+            <div class="feature-title">AI 智能助手</div>
+            <div class="feature-desc">AI 自动生成会议摘要、任务拆解建议，让工作更高效、更聪明。</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 用户评价区 -->
+      <section class="site-reviews">
+        <div class="section-header">
+          <div class="section-tag">用户评价</div>
+          <div class="section-title">他们都在用 <em>NovaApp</em></div>
+          <div class="section-sub">来自真实用户的反馈，见证效率蜕变</div>
+        </div>
+        <div class="reviews-grid">
+          <div class="review-card">
+            <div class="review-stars">★★★★★</div>
+            <div class="review-text">「自从用了 NovaApp，团队会议减少了一半，大家都知道该做什么，进度透明了很多。」</div>
+            <div class="reviewer">
+              <div class="reviewer-avatar">李</div>
+              <div>
+                <div class="reviewer-name">李晓明</div>
+                <div class="reviewer-role">产品总监 · 某独角兽公司</div>
+              </div>
+            </div>
+          </div>
+          <div class="review-card">
+            <div class="review-stars">★★★★★</div>
+            <div class="review-text">「集成了我们所有常用工具，数据看板让我每天早上5分钟就能掌握全局。」</div>
+            <div class="reviewer">
+              <div class="reviewer-avatar">张</div>
+              <div>
+                <div class="reviewer-name">张伟华</div>
+                <div class="reviewer-role">CTO · 某 SaaS 创业公司</div>
+              </div>
+            </div>
+          </div>
+          <div class="review-card">
+            <div class="review-stars">★★★★☆</div>
+            <div class="review-text">「AI 摘要功能太好用了！会后5分钟就能收到行动项清单，再也不用自己记录了。」</div>
+            <div class="reviewer">
+              <div class="reviewer-avatar">王</div>
+              <div>
+                <div class="reviewer-name">王芳芳</div>
+                <div class="reviewer-role">运营负责人 · 某电商平台</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 定价区 -->
+      <section class="site-pricing">
+        <div class="section-header">
+          <div class="section-tag">定价方案</div>
+          <div class="section-title">透明价格，<em>按需选择</em></div>
+          <div class="section-sub">所有方案均提供 14 天免费试用，无需信用卡</div>
+        </div>
+        <div class="pricing-grid">
+          <div class="price-card">
+            <div class="price-name">入门版</div>
+            <div class="price-val">¥0</div>
+            <div class="price-period">永久免费</div>
+            <ul class="price-features">
+              <li class="price-feature">5 个项目</li>
+              <li class="price-feature">最多 3 名成员</li>
+              <li class="price-feature">基础看板</li>
+              <li class="price-feature">5GB 存储</li>
+            </ul>
+            <button class="price-btn">免费开始</button>
+          </div>
+          <div class="price-card featured">
+            <div class="price-badge">最受欢迎</div>
+            <div class="price-name">专业版</div>
+            <div class="price-val">¥99</div>
+            <div class="price-period">/ 月 / 团队</div>
+            <ul class="price-features">
+              <li class="price-feature">无限项目</li>
+              <li class="price-feature">最多 20 名成员</li>
+              <li class="price-feature">高级数据看板</li>
+              <li class="price-feature">AI 助手功能</li>
+              <li class="price-feature">200+ 集成</li>
+            </ul>
+            <button class="price-btn">立即购买</button>
+          </div>
+          <div class="price-card">
+            <div class="price-name">企业版</div>
+            <div class="price-val">定制</div>
+            <div class="price-period">联系销售</div>
+            <ul class="price-features">
+              <li class="price-feature">无限成员</li>
+              <li class="price-feature">私有部署</li>
+              <li class="price-feature">SLA 保障</li>
+              <li class="price-feature">专属客服</li>
+            </ul>
+            <button class="price-btn">联系销售</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- CTA横幅 -->
+      <section class="site-cta-banner">
+        <div class="cta-banner-title">准备好让团队起飞了吗？</div>
+        <div class="cta-banner-sub">14 天免费试用，随时取消，500+ 企业的共同选择</div>
+        <button class="cta-banner-btn">立即免费开始</button>
+        <button class="cta-banner-btn-ghost">预约演示</button>
+      </section>
+
+      <!-- 页脚 -->
+      <footer class="site-footer">
+        <div class="footer-logo">NovaApp</div>
+        <div class="footer-copy">© 2024 NovaApp Inc. 保留所有权利</div>
+        <div class="footer-links">
+          <a href="#">隐私政策</a>
+          <a href="#">服务条款</a>
+          <a href="#">联系我们</a>
+        </div>
+      </footer>
+
+    </div><!-- end site-preview -->
+  </div>
+
+  <!-- 右栏：方法论指导 -->
+  <div id="right-panel">
+
+    <!-- 当前角色状态 -->
+    <div class="guide-section">
+      <div class="guide-section-title"><span class="icon">🎯</span>当前角色</div>
+      <div id="guide-role-name">—</div>
+      <div class="guide-hex" id="guide-hex">—</div>
+      <div class="guide-hsb" id="guide-hsb">—</div>
+    </div>
+
+    <!-- HSB 区间判断 -->
+    <div class="guide-section">
+      <div class="guide-section-title"><span class="icon">📐</span>HSB 合适性</div>
+      <div id="guide-hsb-checks">
+        <div class="check-item"><span class="check-info">·</span>选择角色后查看判断</div>
+      </div>
+    </div>
+
+    <!-- 色彩和谐 -->
+    <div class="guide-section">
+      <div class="guide-section-title"><span class="icon">🎨</span>和谐色参考</div>
+      <div id="guide-harmony">
+        <div class="harmony-label" style="color:#bbb">选择角色后查看</div>
+      </div>
+    </div>
+
+    <!-- 60-30-10 法则 -->
+    <div class="guide-section">
+      <div class="guide-section-title"><span class="icon">⚖️</span>60-30-10 法则</div>
+      <div id="guide-rule">
+        <div class="check-item" id="rule-60"></div>
+        <div class="check-item" id="rule-30"></div>
+        <div class="check-item" id="rule-10"></div>
+      </div>
+      <div class="rule-viz" id="rule-viz"></div>
+    </div>
+
+    <!-- 页脚一致性 -->
+    <div class="guide-section">
+      <div class="guide-section-title"><span class="icon">🔗</span>页脚一致性</div>
+      <div id="guide-footer-check">
+        <div class="check-item"><span class="check-info">·</span>等待颜色数据...</div>
+      </div>
+    </div>
+
+    <!-- 通用建议 -->
+    <div class="guide-section">
+      <div class="guide-section-title"><span class="icon">💡</span>通用建议</div>
+      <div style="font-size:12px;color:#555;line-height:1.7">
+        <p>• 主色调（品牌色）建议 S≥40%，B 60-90%</p>
+        <p>• CTA 按钮需高饱和高对比，S≥50%</p>
+        <p>• 背景色建议 S≤15%，B≥90%（浅色系）</p>
+        <p>• 正文色建议 B≤50% 保证可读性</p>
+        <p>• 页脚与 CTA 横幅同色族，H 差 &lt;30°</p>
+      </div>
+    </div>
+
+  </div>
+
+</div><!-- end main -->
+
+<!-- 底部状态栏 -->
+<div id="statusbar">
+  <span class="status-label">色板：</span>
+  <div id="palette-strip"></div>
+  <button class="copy-css-btn" onclick="copyCSS()">复制 CSS 变量</button>
+</div>
+
+<!-- Toast 通知 -->
+<div id="toast"></div>
+
+<script>
+// ================================================================
+// 颜色角色定义（变量名、显示名、功能说明、CSS 变量名）
+// ================================================================
+const COLOR_ROLES = [
+  { id: 'page-bg',       name: '页面背景',     desc: '整体页面底色，铺满全屏',    cssVar: '--page-bg' },
+  { id: 'nav-bg',        name: '导航背景',     desc: '顶部导航栏背景色',          cssVar: '--nav-bg' },
+  { id: 'hero-bg',       name: 'Hero 背景',    desc: '首屏 Hero 区域背景',        cssVar: '--hero-bg' },
+  { id: 'brand',         name: '品牌强调色',   desc: 'Logo、链接、交互元素',       cssVar: '--brand' },
+  { id: 'title-accent',  name: '标题强调色',   desc: '标题中的高亮关键词',         cssVar: '--title-accent' },
+  { id: 'cta-bg',        name: 'CTA 主按钮色', desc: '行动号召按钮背景',           cssVar: '--cta-bg' },
+  { id: 'cta-text',      name: 'CTA 文字色',   desc: '行动号召按钮文字',           cssVar: '--cta-text' },
+  { id: 'heading',       name: '主标题色',     desc: '大标题、H1-H2 文字',        cssVar: '--heading' },
+  { id: 'body-text',     name: '正文色',       desc: '段落、描述文字',             cssVar: '--body-text' },
+  { id: 'muted',         name: '辅助文字色',   desc: '次要信息、时间戳、标签',     cssVar: '--muted' },
+  { id: 'card-bg',       name: '卡片背景',     desc: '功能卡片、评价卡背景',       cssVar: '--card-bg' },
+  { id: 'icon-bg',       name: '图标背景',     desc: '图标底色块',                cssVar: '--icon-bg' },
+  { id: 'feature-bg',    name: '功能区背景',   desc: '功能介绍区段背景',           cssVar: '--feature-bg' },
+  { id: 'review-bg',     name: '评价区背景',   desc: '用户评价区段背景',           cssVar: '--review-bg' },
+  { id: 'cta-banner-bg', name: 'CTA 横幅背景', desc: '底部行动号召区背景',         cssVar: '--cta-banner-bg' },
+  { id: 'banner-title',  name: '横幅标题色',   desc: 'CTA 横幅区文字颜色',        cssVar: '--banner-title' },
+  { id: 'footer-bg',     name: '页脚背景',     desc: '最底部页脚背景',             cssVar: '--footer-bg' },
+  { id: 'footer-text',   name: '页脚文字',     desc: '页脚链接与版权文字',         cssVar: '--footer-text' },
+  { id: 'star',          name: '星级评分色',   desc: '评价星星图标颜色',           cssVar: '--star' },
+];
+
+// ================================================================
+// 预设色系数据
+// ================================================================
+const PRESETS = {
+  '马卡龙': {
+    dots: ['#5aaac5', '#E8655A', '#F5F0E8'],
+    colors: {
+      'page-bg': '#F5F0E8', 'nav-bg': '#ffffff', 'hero-bg': '#F0FAFF',
+      'brand': '#5aaac5', 'title-accent': '#E8655A',
+      'cta-bg': '#E8655A', 'cta-text': '#ffffff',
+      'heading': '#1a2a35', 'body-text': '#5a7a8a', 'muted': '#8aaabb',
+      'card-bg': '#ffffff', 'icon-bg': '#E5F5FB',
+      'feature-bg': '#F0FAFF', 'review-bg': '#F5F0E8',
+      'cta-banner-bg': '#A8D8EA', 'banner-title': '#1a3a4a',
+      'footer-bg': '#7ABDD4', 'footer-text': '#1a3a4a', 'star': '#E8655A',
+    }
+  },
+  '商务蓝': {
+    dots: ['#1A4C8B', '#EEF4FC', '#f5a623'],
+    colors: {
+      'page-bg': '#EEF4FC', 'nav-bg': '#ffffff', 'hero-bg': '#EEF4FC',
+      'brand': '#1A4C8B', 'title-accent': '#1A4C8B',
+      'cta-bg': '#1A4C8B', 'cta-text': '#ffffff',
+      'heading': '#0a1e3d', 'body-text': '#3a5a7a', 'muted': '#7090b0',
+      'card-bg': '#ffffff', 'icon-bg': '#EEF4FC',
+      'feature-bg': '#F5F9FF', 'review-bg': '#EEF4FC',
+      'cta-banner-bg': '#1A4C8B', 'banner-title': '#ffffff',
+      'footer-bg': '#0D3060', 'footer-text': '#B5D4F4', 'star': '#f5a623',
+    }
+  },
+  '深色科技': {
+    dots: ['#00F5FF', '#0d0d1a', '#1a1a2e'],
+    colors: {
+      'page-bg': '#0d0d1a', 'nav-bg': '#12122a', 'hero-bg': '#0d0d1a',
+      'brand': '#00F5FF', 'title-accent': '#00F5FF',
+      'cta-bg': '#00F5FF', 'cta-text': '#0d0d1a',
+      'heading': '#e0e0ff', 'body-text': '#8080cc', 'muted': '#5050aa',
+      'card-bg': '#1a1a2e', 'icon-bg': 'rgba(0,245,255,0.12)',
+      'feature-bg': '#0d0d1a', 'review-bg': '#12122a',
+      'cta-banner-bg': '#12122a', 'banner-title': '#00F5FF',
+      'footer-bg': '#07070f', 'footer-text': '#5050aa', 'star': '#00F5FF',
+    }
+  },
+  '暖色人文': {
+    dots: ['#8B5E3C', '#C4703A', '#FDF6EC'],
+    colors: {
+      'page-bg': '#FDF6EC', 'nav-bg': '#FDF8F2', 'hero-bg': '#FDF6EC',
+      'brand': '#8B5E3C', 'title-accent': '#C4703A',
+      'cta-bg': '#8B5E3C', 'cta-text': '#FDF8F2',
+      'heading': '#2a1505', 'body-text': '#6b4530', 'muted': '#9a7560',
+      'card-bg': '#FDF8F2', 'icon-bg': '#EDE0C8',
+      'feature-bg': '#FDF6EC', 'review-bg': '#F7EDD8',
+      'cta-banner-bg': '#8B5E3C', 'banner-title': '#FDF8F2',
+      'footer-bg': '#5C3D23', 'footer-text': '#E8C49A', 'star': '#C4703A',
+    }
+  },
+  '自然绿': {
+    dots: ['#2D5A3D', '#4A7C59', '#EEF3EC'],
+    colors: {
+      'page-bg': '#EEF3EC', 'nav-bg': '#F8FCF7', 'hero-bg': '#EEF3EC',
+      'brand': '#2D5A3D', 'title-accent': '#4A7C59',
+      'cta-bg': '#2D5A3D', 'cta-text': '#F8FCF7',
+      'heading': '#0d1f14', 'body-text': '#3a6045', 'muted': '#6a9075',
+      'card-bg': '#F8FCF7', 'icon-bg': '#E2EDE0',
+      'feature-bg': '#F0F8EE', 'review-bg': '#EEF3EC',
+      'cta-banner-bg': '#2D5A3D', 'banner-title': '#F8FCF7',
+      'footer-bg': '#1a3824', 'footer-text': '#A8C897', 'star': '#D4A574',
+    }
+  },
+  '创意紫': {
+    dots: ['#7C5CBF', '#5B3FA8', '#F5F0FF'],
+    colors: {
+      'page-bg': '#F5F0FF', 'nav-bg': '#ffffff', 'hero-bg': '#F5F0FF',
+      'brand': '#7C5CBF', 'title-accent': '#5B3FA8',
+      'cta-bg': '#6B4AB0', 'cta-text': '#ffffff',
+      'heading': '#1a0a45', 'body-text': '#5a4080', 'muted': '#9070b0',
+      'card-bg': '#ffffff', 'icon-bg': '#EEE8FF',
+      'feature-bg': '#FAF7FF', 'review-bg': '#F5F0FF',
+      'cta-banner-bg': '#4A2D8B', 'banner-title': '#ffffff',
+      'footer-bg': '#2d1a5e', 'footer-text': '#C8B8F0', 'star': '#f5a623',
+    }
+  },
+};
+
+// ================================================================
+// 状态管理
+// ================================================================
+let currentColors = {}; // { roleId: hexString }
+let selectedRoleId = null; // 当前选中的角色 ID
+let currentHSB = { h: 0, s: 0, b: 100 }; // 当前 HSB
+
+// ================================================================
+// HSB ↔ HEX 互转函数
+// ================================================================
+
+/** HEX → HSB */
+function hexToHsb(hex) {
+  hex = hex.replace('#', '');
+  // 处理 rgba 格式（深色科技图标背景）
+  if (!hex || hex.length < 6) return { h: 0, s: 0, b: 100 };
+  const r = parseInt(hex.slice(0,2), 16) / 255;
+  const g = parseInt(hex.slice(2,4), 16) / 255;
+  const b = parseInt(hex.slice(4,6), 16) / 255;
+  return rgbToHsb(r, g, b);
+}
+
+/** RGB(0-1) → HSB */
+function rgbToHsb(r, g, b) {
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const delta = max - min;
+  let h = 0, s = 0, br = max;
+
+  if (delta !== 0) {
+    s = delta / max;
+    if (max === r) h = ((g - b) / delta) % 6;
+    else if (max === g) h = (b - r) / delta + 2;
+    else h = (r - g) / delta + 4;
+    h = Math.round(h * 60);
+    if (h < 0) h += 360;
+  }
+
+  return {
+    h: Math.round(h),
+    s: Math.round(s * 100),
+    b: Math.round(br * 100)
+  };
+}
+
+/** HSB → HEX */
+function hsbToHex(h, s, b) {
+  s /= 100; b /= 100;
+  const k = n => (n + h / 60) % 6;
+  const f = n => b - b * s * Math.max(0, Math.min(k(n), 4 - k(n), 1));
+  const toHex = x => Math.round(x * 255).toString(16).padStart(2, '0');
+  return '#' + toHex(f(5)) + toHex(f(3)) + toHex(f(1));
+}
+
+/** HEX → RGB 用于对比度计算 */
+function hexToRgb(hex) {
+  hex = hex.replace('#', '');
+  if (!hex || hex.length < 6) return { r: 128, g: 128, b: 128 };
+  return {
+    r: parseInt(hex.slice(0,2), 16),
+    g: parseInt(hex.slice(2,4), 16),
+    b: parseInt(hex.slice(4,6), 16),
+  };
+}
+
+/** 安全解析颜色（支持 rgba 格式，返回 hex） */
+function safeHex(colorStr) {
+  if (!colorStr) return '#808080';
+  if (colorStr.startsWith('rgba') || colorStr.startsWith('rgb')) {
+    // 提取 rgb 分量
+    const m = colorStr.match(/[\d.]+/g);
+    if (m && m.length >= 3) {
+      const r = parseInt(m[0]).toString(16).padStart(2,'0');
+      const g = parseInt(m[1]).toString(16).padStart(2,'0');
+      const b = parseInt(m[2]).toString(16).padStart(2,'0');
+      return '#' + r + g + b;
+    }
+  }
+  return colorStr.startsWith('#') ? colorStr : '#' + colorStr;
+}
+
+/** 计算相对亮度 */
+function luminance(hex) {
+  const { r, g, b } = hexToRgb(safeHex(hex));
+  const toLinear = c => {
+    const v = c / 255;
+    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+}
+
+/** 计算对比度 */
+function contrastRatio(hex1, hex2) {
+  const l1 = luminance(hex1);
+  const l2 = luminance(hex2);
+  const lighter = Math.max(l1, l2);
+  const darker = Math.min(l1, l2);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+// ================================================================
+// 初始化：构建 UI
+// ================================================================
+function init() {
+  // 加载默认色系（马卡龙）
+  applyPreset('马卡龙');
+  renderPresetButtons();
+  renderRolesList();
+  updatePaletteStrip();
+  updateFooterCheck();
+  update6030Check();
+}
+
+/** 渲染预设按钮 */
+function renderPresetButtons() {
+  const container = document.getElementById('preset-btns');
+  container.innerHTML = '';
+  container.style.display = 'flex';
+  container.style.gap = '6px';
+  container.style.flexWrap = 'wrap';
+
+  Object.keys(PRESETS).forEach(name => {
+    const preset = PRESETS[name];
+    const btn = document.createElement('button');
+    btn.className = 'preset-btn';
+    btn.dataset.preset = name;
+
+    // 圆点
+    const dots = preset.dots.map(c =>
+      `<div class="preset-dot" style="background:${c}"></div>`
+    ).join('');
+
+    btn.innerHTML = `<div class="preset-dots">${dots}</div>${name}`;
+    btn.onclick = () => {
+      applyPreset(name);
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    };
+    container.appendChild(btn);
+  });
+
+  // 默认高亮第一个
+  container.querySelector('.preset-btn').classList.add('active');
+}
+
+/** 应用预设色系 */
+function applyPreset(name) {
+  const preset = PRESETS[name];
+  if (!preset) return;
+  COLOR_ROLES.forEach(role => {
+    currentColors[role.id] = preset.colors[role.id] || '#cccccc';
+  });
+  applyAllColorsToCSS();
+  refreshAllSwatches();
+  updatePaletteStrip();
+  updateFooterCheck();
+  update6030Check();
+  // 如果有选中角色，刷新 HSB
+  if (selectedRoleId) {
+    const hex = safeHex(currentColors[selectedRoleId]);
+    const hsb = hexToHsb(hex);
+    updateHsbPanel(selectedRoleId, hsb);
+    updateRightPanel(selectedRoleId, hsb);
+  }
+}
+
+/** 把所有颜色写入 CSS 变量 */
+function applyAllColorsToCSS() {
+  const preview = document.getElementById('site-preview');
+  COLOR_ROLES.forEach(role => {
+    preview.style.setProperty(role.cssVar, currentColors[role.id] || '#cccccc');
+  });
+}
+
+/** 刷新所有色块显示 */
+function refreshAllSwatches() {
+  COLOR_ROLES.forEach(role => {
+    const swatch = document.getElementById('swatch-' + role.id);
+    const hexEl = document.getElementById('hex-' + role.id);
+    if (swatch) swatch.style.background = currentColors[role.id] || '#ccc';
+    if (hexEl) hexEl.textContent = safeHex(currentColors[role.id]).toUpperCase();
+  });
+}
+
+// ================================================================
+// 渲染左栏角色列表
+// ================================================================
+function renderRolesList() {
+  const container = document.getElementById('roles-list');
+  container.innerHTML = '';
+
+  COLOR_ROLES.forEach(role => {
+    const item = document.createElement('div');
+    item.className = 'role-item';
+    item.id = 'role-item-' + role.id;
+    item.dataset.roleId = role.id;
+
+    const hexVal = safeHex(currentColors[role.id] || '#cccccc').toUpperCase();
+
+    item.innerHTML = `
+      <div class="role-swatch-wrap">
+        <div class="role-swatch" id="swatch-${role.id}"
+             style="background:${currentColors[role.id] || '#ccc'}"></div>
+        <input type="color" class="role-color-input" id="input-${role.id}"
+               value="${hexVal.startsWith('#') ? hexVal : '#cccccc'}"
+               title="点击取色">
+      </div>
+      <div class="role-info">
+        <div class="role-name">${role.name}</div>
+        <div class="role-hex" id="hex-${role.id}">${hexVal}</div>
+        <div class="role-desc">${role.desc}</div>
+      </div>
+    `;
+
+    // 点击整行选中该角色
+    item.addEventListener('click', (e) => {
+      if (e.target.type === 'color') return; // 不拦截取色器点击
+      selectRole(role.id);
+    });
+
+    // 色块点击 → 触发颜色取色器
+    const swatch = item.querySelector('.role-swatch');
+    const colorInput = item.querySelector('.role-color-input');
+    swatch.addEventListener('click', (e) => {
+      e.stopPropagation();
+      selectRole(role.id);
+      colorInput.click();
+    });
+
+    // 取色器变化
+    colorInput.addEventListener('input', (e) => {
+      const newHex = e.target.value;
+      setColor(role.id, newHex);
+    });
+
+    container.appendChild(item);
+  });
+}
+
+/** 选中某个角色 */
+function selectRole(roleId) {
+  selectedRoleId = roleId;
+
+  // 更新列表高亮
+  document.querySelectorAll('.role-item').forEach(el => el.classList.remove('active'));
+  const item = document.getElementById('role-item-' + roleId);
+  if (item) item.classList.add('active');
+
+  // 更新 HSB 面板
+  const hex = safeHex(currentColors[roleId] || '#cccccc');
+  const hsb = hexToHsb(hex);
+  currentHSB = { ...hsb };
+  updateHsbPanel(roleId, hsb);
+  updateRightPanel(roleId, hsb);
+}
+
+/** 设置某角色颜色 */
+function setColor(roleId, hex) {
+  // 标准化 hex
+  if (!hex.startsWith('#')) hex = '#' + hex;
+  currentColors[roleId] = hex;
+
+  // 更新 CSS 变量
+  document.getElementById('site-preview').style.setProperty(
+    COLOR_ROLES.find(r => r.id === roleId).cssVar, hex
+  );
+
+  // 更新色块
+  const swatch = document.getElementById('swatch-' + roleId);
+  const hexEl = document.getElementById('hex-' + roleId);
+  if (swatch) swatch.style.background = hex;
+  if (hexEl) hexEl.textContent = hex.toUpperCase();
+
+  // 更新色取色器 input 值
+  const input = document.getElementById('input-' + roleId);
+  if (input && hex.match(/^#[0-9a-fA-F]{6}$/)) input.value = hex;
+
+  // 更新调色板条
+  updatePaletteStrip();
+
+  // 如果当前选中，更新 HSB 面板和右侧
+  if (selectedRoleId === roleId) {
+    const hsb = hexToHsb(hex);
+    currentHSB = { ...hsb };
+    updateHsbPanel(roleId, hsb);
+    updateRightPanel(roleId, hsb);
+  }
+
+  updateFooterCheck();
+  update6030Check();
+}
+
+// ================================================================
+// HSB 面板更新
+// ================================================================
+function updateHsbPanel(roleId, hsb) {
+  const role = COLOR_ROLES.find(r => r.id === roleId);
+  const nameEl = document.getElementById('hsb-role-name');
+  if (nameEl) nameEl.textContent = role ? role.name : '—';
+
+  const hSlider = document.getElementById('h-slider');
+  const sSlider = document.getElementById('s-slider');
+  const bSlider = document.getElementById('b-slider');
+  hSlider.value = hsb.h;
+  sSlider.value = hsb.s;
+  bSlider.value = hsb.b;
+
+  document.getElementById('h-val').textContent = hsb.h + '°';
+  document.getElementById('s-val').textContent = hsb.s + '%';
+  document.getElementById('b-val').textContent = hsb.b + '%';
+
+  const hex = hsbToHex(hsb.h, hsb.s, hsb.b);
+  document.getElementById('hsb-hex-display').textContent = hex.toUpperCase();
+  document.getElementById('hsb-preview-swatch').style.background = hex;
+
+  updateSliderStyles(hsb);
+}
+
+/** 更新滑杆背景渐变 */
+function updateSliderStyles(hsb) {
+  // H滑杆：彩虹渐变
+  const hSlider = document.getElementById('h-slider');
+  hSlider.style.background = 'linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00)';
+
+  // S滑杆：从灰色（当前 B）到当前色
+  const sSlider = document.getElementById('s-slider');
+  const grayHex = hsbToHex(0, 0, hsb.b);
+  const fullSatHex = hsbToHex(hsb.h, 100, hsb.b);
+  sSlider.style.background = `linear-gradient(to right, ${grayHex}, ${fullSatHex})`;
+
+  // B滑杆：从黑到当前色（满饱和）
+  const bSlider = document.getElementById('b-slider');
+  const curFullHex = hsbToHex(hsb.h, hsb.s, 100);
+  bSlider.style.background = `linear-gradient(to right, #000, ${curFullHex})`;
+}
+
+// 绑定 HSB 滑杆事件
+document.getElementById('h-slider').addEventListener('input', onHsbChange);
+document.getElementById('s-slider').addEventListener('input', onHsbChange);
+document.getElementById('b-slider').addEventListener('input', onHsbChange);
+
+function onHsbChange() {
+  if (!selectedRoleId) return;
+  const h = parseInt(document.getElementById('h-slider').value);
+  const s = parseInt(document.getElementById('s-slider').value);
+  const b = parseInt(document.getElementById('b-slider').value);
+  currentHSB = { h, s, b };
+
+  document.getElementById('h-val').textContent = h + '°';
+  document.getElementById('s-val').textContent = s + '%';
+  document.getElementById('b-val').textContent = b + '%';
+
+  const hex = hsbToHex(h, s, b);
+  document.getElementById('hsb-hex-display').textContent = hex.toUpperCase();
+  document.getElementById('hsb-preview-swatch').style.background = hex;
+  updateSliderStyles(currentHSB);
+
+  // 更新颜色
+  setColor(selectedRoleId, hex);
+}
+
+// ================================================================
+// 底部调色板条
+// ================================================================
+function updatePaletteStrip() {
+  const strip = document.getElementById('palette-strip');
+  strip.innerHTML = '';
+  COLOR_ROLES.forEach(role => {
+    const div = document.createElement('div');
+    div.className = 'palette-swatch';
+    div.style.background = currentColors[role.id] || '#ccc';
+    div.title = `${role.name}: ${safeHex(currentColors[role.id]).toUpperCase()}`;
+    div.onclick = () => selectRole(role.id);
+    strip.appendChild(div);
+  });
+}
+
+// ================================================================
+// 右栏方法论面板
+// ================================================================
+function updateRightPanel(roleId, hsb) {
+  const role = COLOR_ROLES.find(r => r.id === roleId);
+  if (!role) return;
+  const hex = safeHex(currentColors[roleId]);
+
+  // 当前角色状态
+  document.getElementById('guide-role-name').textContent = role.name;
+  document.getElementById('guide-hex').textContent = hex.toUpperCase();
+  document.getElementById('guide-hsb').textContent = `H:${hsb.h}° S:${hsb.s}% B:${hsb.b}%`;
+
+  // HSB 区间判断
+  updateHsbChecks(roleId, hsb);
+
+  // 色彩和谐
+  updateHarmony(hsb);
+
+  // 页脚一致性
+  updateFooterCheck();
+  // 60-30-10
+  update6030Check();
+}
+
+/** HSB 合适性判断 */
+function updateHsbChecks(roleId, hsb) {
+  const container = document.getElementById('guide-hsb-checks');
+  container.innerHTML = '';
+
+  const checks = getHsbChecks(roleId, hsb);
+  checks.forEach(({ ok, text }) => {
+    const div = document.createElement('div');
+    div.className = 'check-item';
+    const span = document.createElement('span');
+    span.className = ok === true ? 'check-ok' : ok === false ? 'check-warn' : 'check-info';
+    span.textContent = ok === true ? '✓' : ok === false ? '△' : '·';
+    div.appendChild(span);
+    div.appendChild(document.createTextNode(' ' + text));
+    container.appendChild(div);
+  });
+}
+
+/** 根据角色返回 HSB 判断规则 */
+function getHsbChecks(roleId, hsb) {
+  const { h, s, b } = hsb;
+  const checks = [];
+
+  // 通用亮度判断
+  if (['page-bg', 'nav-bg', 'hero-bg', 'card-bg', 'feature-bg', 'review-bg', 'icon-bg'].includes(roleId)) {
+    checks.push({ ok: s <= 20, text: `S≤20%（背景色低饱和），当前 ${s}%` });
+    checks.push({ ok: b >= 85, text: `B≥85%（背景色高亮度），当前 ${b}%` });
+  }
+
+  if (['cta-bg', 'brand', 'title-accent'].includes(roleId)) {
+    checks.push({ ok: s >= 40, text: `S≥40%（强调色需饱和），当前 ${s}%` });
+    checks.push({ ok: b >= 50, text: `B≥50%（强调色需可见），当前 ${b}%` });
+  }
+
+  if (roleId === 'cta-bg') {
+    checks.push({ ok: s >= 50, text: `S≥50%（CTA 需高饱和），当前 ${s}%` });
+    // 检查 CTA 和文字的对比度
+    const ctaHex = safeHex(currentColors['cta-bg']);
+    const textHex = safeHex(currentColors['cta-text'] || '#ffffff');
+    const contrast = contrastRatio(ctaHex, textHex);
+    checks.push({ ok: contrast >= 4.5, text: `对比度 ${contrast.toFixed(1)}:1（需≥4.5）` });
+  }
+
+  if (['heading', 'body-text'].includes(roleId)) {
+    checks.push({ ok: b <= 60, text: `B≤60%（文字需深色），当前 ${b}%` });
+  }
+
+  if (roleId === 'muted') {
+    checks.push({ ok: b <= 75 && b >= 40, text: `B 40-75%（辅助色适中），当前 ${b}%` });
+  }
+
+  if (['cta-banner-bg', 'footer-bg'].includes(roleId)) {
+    checks.push({ ok: s >= 20, text: `S≥20%（区块背景有色调），当前 ${s}%` });
+  }
+
+  if (roleId === 'cta-text') {
+    const ctaHex = safeHex(currentColors['cta-bg'] || '#333');
+    const textHex = safeHex(currentColors['cta-text']);
+    const contrast = contrastRatio(ctaHex, textHex);
+    checks.push({ ok: contrast >= 4.5, text: `与按钮对比度 ${contrast.toFixed(1)}:1（≥4.5）` });
+  }
+
+  if (roleId === 'star') {
+    checks.push({ ok: s >= 50 && b >= 60, text: `饱和亮（S≥50%,B≥60%），易见度` });
+  }
+
+  // 通用 H 参考
+  checks.push({ ok: null, text: `色相 H = ${h}°（${hueRegion(h)}）` });
+
+  return checks;
+}
+
+function hueRegion(h) {
+  if (h < 30) return '红色';
+  if (h < 60) return '橙色';
+  if (h < 90) return '黄色';
+  if (h < 150) return '绿色';
+  if (h < 210) return '青色';
+  if (h < 270) return '蓝色';
+  if (h < 330) return '紫色';
+  return '粉红';
+}
+
+/** 色彩和谐建议 */
+function updateHarmony(hsb) {
+  const container = document.getElementById('guide-harmony');
+  container.innerHTML = '';
+  const { h, s, b } = hsb;
+
+  // 互补色（H + 180）
+  const compH = (h + 180) % 360;
+  const compHex = hsbToHex(compH, s, b);
+
+  // 邻近色（±30°）
+  const ana1Hex = hsbToHex((h + 30) % 360, s, b);
+  const ana2Hex = hsbToHex((h - 30 + 360) % 360, s, b);
+
+  // 三等分（±120°）
+  const tri1Hex = hsbToHex((h + 120) % 360, s, b);
+  const tri2Hex = hsbToHex((h + 240) % 360, s, b);
+
+  // 分裂互补（±150°）
+  const sp1Hex = hsbToHex((h + 150) % 360, s, b);
+  const sp2Hex = hsbToHex((h + 210) % 360, s, b);
+
+  function makeGroup(title, hexes) {
+    const group = document.createElement('div');
+    group.className = 'harmony-group';
+    group.innerHTML = `<div class="harmony-group-title">${title}</div>`;
+    const row = document.createElement('div');
+    row.className = 'harmony-row';
+    hexes.forEach(hex => {
+      const sw = document.createElement('div');
+      sw.className = 'harmony-swatch';
+      sw.style.background = hex;
+      sw.title = hex;
+      sw.onclick = () => showToast(`复制: ${hex}`);
+      row.appendChild(sw);
+      // hex label
+      const lbl = document.createElement('span');
+      lbl.style.fontSize = '10px';
+      lbl.style.color = '#888';
+      lbl.style.fontFamily = 'monospace';
+      lbl.textContent = hex.toUpperCase();
+      row.appendChild(lbl);
+    });
+    group.appendChild(row);
+    return group;
+  }
+
+  container.appendChild(makeGroup('互补色', [compHex]));
+  container.appendChild(makeGroup('邻近色', [ana1Hex, ana2Hex]));
+  container.appendChild(makeGroup('三等分', [tri1Hex, tri2Hex]));
+  container.appendChild(makeGroup('分裂互补', [sp1Hex, sp2Hex]));
+}
+
+/** 页脚一致性检查 */
+function updateFooterCheck() {
+  const container = document.getElementById('guide-footer-check');
+  container.innerHTML = '';
+
+  const bannerHex = safeHex(currentColors['cta-banner-bg'] || '#888');
+  const footerHex = safeHex(currentColors['footer-bg'] || '#333');
+
+  const bannerHsb = hexToHsb(bannerHex);
+  const footerHsb = hexToHsb(footerHex);
+
+  const hDiff = Math.abs(bannerHsb.h - footerHsb.h);
+  const hDiffActual = Math.min(hDiff, 360 - hDiff); // 取最小色相差
+  const bDiff = Math.abs(bannerHsb.b - footerHsb.b);
+  const sDiff = Math.abs(bannerHsb.s - footerHsb.s);
+
+  function addCheck(ok, text) {
+    const div = document.createElement('div');
+    div.className = 'check-item';
+    const span = document.createElement('span');
+    span.className = ok === true ? 'check-ok' : ok === false ? 'check-warn' : 'check-info';
+    span.textContent = ok === true ? '✓' : ok === false ? '△' : '·';
+    div.appendChild(span);
+    div.appendChild(document.createTextNode(' ' + text));
+    container.appendChild(div);
+  }
+
+  addCheck(hDiffActual <= 30, `H 差 ${hDiffActual}°（建议≤30°保持色族一致）`);
+  addCheck(bDiff >= 15, `B 差 ${bDiff}%（建议≥15%有层次区分）`);
+  addCheck(footerHsb.b < bannerHsb.b, `页脚比横幅更深（深度层次正确）`);
+  addCheck(null, `横幅 H:${bannerHsb.h}° B:${bannerHsb.b}%`);
+  addCheck(null, `页脚 H:${footerHsb.h}° B:${footerHsb.b}%`);
+}
+
+/** 60-30-10 法则检查 */
+function update6030Check() {
+  // 60% 主色：页面背景 + 导航 + Hero + 功能区 + 评价区 + 卡片
+  // 30% 辅色：品牌色、标题强调、图标背景
+  // 10% 强调：CTA按钮、星级、标题强调
+
+  const bg60 = safeHex(currentColors['page-bg'] || '#f0f0f0');
+  const brand30 = safeHex(currentColors['brand'] || '#5aaac5');
+  const cta10 = safeHex(currentColors['cta-bg'] || '#E8655A');
+
+  const h60 = hexToHsb(bg60).h;
+  const h30 = hexToHsb(brand30).h;
+  const h10 = hexToHsb(cta10).h;
+
+  // 检查三者是否形成合理色彩关系
+  const diff3010 = Math.min(Math.abs(h30 - h10), 360 - Math.abs(h30 - h10));
+  const diff6030 = Math.min(Math.abs(h60 - h30), 360 - Math.abs(h60 - h30));
+
+  document.getElementById('rule-60').innerHTML =
+    `<span class="${hexToHsb(bg60).s <= 25 ? 'check-ok' : 'check-warn'}">${hexToHsb(bg60).s <= 25 ? '✓' : '△'}</span> 主色 60%：背景低饱和（S=${hexToHsb(bg60).s}%）`;
+  document.getElementById('rule-30').innerHTML =
+    `<span class="${hexToHsb(brand30).s >= 30 ? 'check-ok' : 'check-warn'}">${hexToHsb(brand30).s >= 30 ? '✓' : '△'}</span> 辅色 30%：品牌色有饱和度`;
+  document.getElementById('rule-10').innerHTML =
+    `<span class="${diff3010 >= 20 ? 'check-ok' : 'check-warn'}">${diff3010 >= 20 ? '✓' : '△'}</span> 强调 10%：CTA 与品牌色 H差 ${diff3010}°`;
+
+  // 可视化色块
+  const viz = document.getElementById('rule-viz');
+  viz.innerHTML = `
+    <div class="rule-viz-seg" style="width:60%;background:${bg60}"></div>
+    <div class="rule-viz-seg" style="width:30%;background:${brand30}"></div>
+    <div class="rule-viz-seg" style="width:10%;background:${cta10}"></div>
+  `;
+}
+
+// ================================================================
+// 导出 CSS
+// ================================================================
+function generateCSS() {
+  const lines = [':root {'];
+  COLOR_ROLES.forEach(role => {
+    lines.push(`  ${role.cssVar}: ${currentColors[role.id] || '#cccccc'}; /* ${role.name} */`);
+  });
+  lines.push('}');
+  return lines.join('\n');
+}
+
+function copyCSS() {
+  const css = generateCSS();
+  navigator.clipboard.writeText(css).then(() => {
+    showToast('CSS 变量已复制到剪贴板！');
+  }).catch(() => {
+    // 降级方案
+    const ta = document.createElement('textarea');
+    ta.value = css;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('CSS 变量已复制！');
+  });
+}
+
+function exportCSS() {
+  copyCSS();
+}
+
+// ================================================================
+// Toast 通知
+// ================================================================
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2200);
+}
+
+// ================================================================
+// 启动
+// ================================================================
+init();
+</script>
+</body>
+</html>
